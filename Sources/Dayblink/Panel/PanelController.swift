@@ -1,5 +1,8 @@
 import AppKit
+import OSLog
 import SwiftUI
+
+private let log = Logger(subsystem: "se.niska.dayblink", category: "panel")
 
 /// Owns the agenda panel: placement, show/hide, and dismissal rules.
 @MainActor
@@ -36,8 +39,14 @@ final class PanelController: NSObject, NSWindowDelegate {
         ])
         panel.contentView = effect
         panel.delegate = self
-        panel.onCancel = { [weak self] in self?.hide() }
+        panel.onCancel = { [weak self] in
+            guard let self else { return }
+            if self.onCancel?() != true { self.hide() }
+        }
     }
+
+    /// Called for Esc. Return true if the content handled it (the panel then stays open).
+    var onCancel: (() -> Bool)?
 
     /// Routes ⌘-key equivalents from the panel.
     func setKeyEquivalentHandler(_ handler: @escaping (NSEvent) -> Bool) {
@@ -60,6 +69,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         // No NSApp.activate: a non-activating panel can be key while the other app stays active.
         panel.makeKeyAndOrderFront(nil)
+        log.debug("show; frontmost=\(frontmost?.bundleIdentifier ?? "-", privacy: .public) isKey=\(self.panel.isKeyWindow)")
     }
 
     func hide() {
@@ -80,7 +90,11 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     nonisolated func windowDidResignKey(_ notification: Notification) {
-        MainActor.assumeIsolated { hide() }
+        MainActor.assumeIsolated {
+            let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "-"
+            log.debug("resign key; frontmost=\(front, privacy: .public)")
+            hide()
+        }
     }
 
     private static func screenWithMouse() -> NSScreen? {

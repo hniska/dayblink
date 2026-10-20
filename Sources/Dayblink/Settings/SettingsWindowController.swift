@@ -7,9 +7,9 @@ import SwiftUI
 final class SettingsWindowController {
     private var window: NSWindow?
 
-    func show() {
+    func show(repository: any AgendaRepository) {
         if window == nil {
-            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView()))
+            let window = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(repository: repository)))
             window.title = "Dayblink Settings"
             window.styleMask = [.titled, .closable]
             window.isReleasedWhenClosed = false

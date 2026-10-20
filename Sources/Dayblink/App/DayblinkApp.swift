@@ -10,7 +10,7 @@ struct DayblinkApp: App {
             MenuBarMenu(appDelegate: appDelegate)
         }
         Settings {
-            SettingsView()
+            SettingsView(repository: AppEnvironment.shared.repository)
         }
     }
 }

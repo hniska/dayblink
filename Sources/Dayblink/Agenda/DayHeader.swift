@@ -1,0 +1,58 @@
+import SwiftUI
+
+struct DayHeader: View {
+    let day: AgendaDay
+    let isToday: Bool
+    let previous: () -> Void
+    let next: () -> Void
+    let today: () -> Void
+    let settings: () -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title)
+                .font(.system(size: 15, weight: .semibold))
+                .lineLimit(1)
+                .accessibilityIdentifier("dayTitle")
+            Spacer()
+            if !isToday {
+                Button("Today", action: today)
+                    .buttonStyle(.borderless)
+                    .font(.system(size: 12))
+                    .accessibilityIdentifier("todayButton")
+            }
+            HeaderButton(symbol: "chevron.left", help: "Previous day (←)", id: "previousDay", action: previous)
+            HeaderButton(symbol: "chevron.right", help: "Next day (→)", id: "nextDay", action: next)
+            HeaderButton(symbol: "gearshape", help: "Settings (⌘,)", id: "settingsButton", action: settings)
+        }
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, 6)
+    }
+
+    private var title: String {
+        let date = day.start.formatted(.dateTime.weekday(.wide).month(.wide).day())
+        return isToday ? "Today · \(date)" : date
+    }
+}
+
+private struct HeaderButton: View {
+    let symbol: String
+    let help: String
+    let id: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12, weight: .medium))
+                .frame(width: 22, height: 22)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.secondary)
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityIdentifier(id)
+    }
+}

@@ -6,12 +6,22 @@ import SwiftUI
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) var panelController: PanelController!
     private let settingsWindow = SettingsWindowController()
+    private var environment: AppEnvironment { .shared }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        panelController = PanelController(rootView: FocusSpikeView())
+        let agenda = environment.agenda
+        panelController = PanelController(rootView: AgendaView(model: agenda) { [weak self] in
+            self?.openSettings()
+        })
+        panelController.onShow = { agenda.panelWillShow() }
+        panelController.onHide = { agenda.panelDidHide() }
+        panelController.onCancel = { agenda.handleCancel() }
         panelController.setKeyEquivalentHandler { [weak self] event in
             self?.handleKeyEquivalent(event) ?? false
         }
+        agenda.dismiss = { [weak self] in self?.panelController.hide() }
+
+        environment.repository.start()
         KeyboardShortcuts.onKeyUp(for: .togglePanel) { [weak self] in
             self?.panelController.toggle()
         }
@@ -26,7 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func openSettings() {
         panelController.hideForAppWindow()
-        settingsWindow.show()
+        settingsWindow.show(repository: environment.repository)
     }
 
     private func handleKeyEquivalent(_ event: NSEvent) -> Bool {
@@ -35,9 +45,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         switch event.charactersIgnoringModifiers {
         case ",":
             openSettings()
-            return true
+        case "n":
+            environment.agenda.beginQuickAdd()
+        case "r":
+            environment.agenda.refresh()
         default:
             return false
         }
+        return true
     }
 }
