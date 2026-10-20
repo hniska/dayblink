@@ -10,6 +10,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let agenda = environment.agenda
+        if UserDefaults.standard.bool(forKey: "resetPanelPosition") {
+            PanelPositionStore.standard.reset()
+        }
         panelController = PanelController(rootView: AgendaView(model: agenda) { [weak self] in
             self?.openSettings()
         })

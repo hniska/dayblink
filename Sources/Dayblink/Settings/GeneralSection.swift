@@ -29,6 +29,11 @@ struct GeneralSection: View {
                 ForEach(StartupView.allCases) { Text($0.title).tag($0) }
             }
             Toggle("Show undated tasks (Inbox)", isOn: $showUndatedTasks)
+            LabeledContent("Agenda position:") {
+                Button("Reset") { PanelPositionStore.standard.reset() }
+                    .help("Show the agenda at the default position again")
+                    .accessibilityIdentifier("resetPanelPosition")
+            }
         }
         .formStyle(.grouped)
     }

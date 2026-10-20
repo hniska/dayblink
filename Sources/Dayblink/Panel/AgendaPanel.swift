@@ -16,8 +16,9 @@ final class AgendaPanel: NSPanel {
         )
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
+        // Moved only from the header (see WindowDragArea), so drags in the list do not move it.
         isMovableByWindowBackground = false
-        isMovable = false
+        isMovable = true
         level = .floating
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
         hidesOnDeactivate = false

@@ -18,4 +18,17 @@ enum ScreenPlacement {
         top = min(top, vf.maxY - margin)
         return CGRect(x: x.rounded(), y: (top - height).rounded(), width: width, height: height)
     }
+
+    /// Position of a moved panel: distance from the top-left corner of the visible frame.
+    static func offset(of frame: CGRect, in vf: CGRect) -> CGPoint {
+        CGPoint(x: frame.minX - vf.minX, y: vf.maxY - frame.maxY)
+    }
+
+    /// Frame for a panel that the user moved before. The panel stays fully on the screen.
+    static func frame(panelSize: CGSize = preferredSize, savedOffset: CGPoint, screenVisibleFrame vf: CGRect) -> CGRect {
+        let size = frame(panelSize: panelSize, screenVisibleFrame: vf).size
+        let x = min(max(vf.minX + savedOffset.x, vf.minX), vf.maxX - size.width)
+        let top = min(max(vf.maxY - savedOffset.y, vf.minY + size.height), vf.maxY)
+        return CGRect(x: x.rounded(), y: (top - size.height).rounded(), width: size.width, height: size.height)
+    }
 }

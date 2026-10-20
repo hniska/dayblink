@@ -60,6 +60,7 @@ enum PreferenceKey {
     static let showUndatedTasks = "showUndatedTasks"
     static let startupView = "startupView"
     static let lastTaskListID = "lastTaskListID"
+    static let panelPositions = "panelPositions"
 }
 
 enum StartupView: String, CaseIterable, Identifiable {

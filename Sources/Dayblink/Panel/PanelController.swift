@@ -9,7 +9,10 @@ private let signposter = OSSignposter(subsystem: "se.niska.dayblink", category: 
 @MainActor
 final class PanelController: NSObject, NSWindowDelegate {
     private let panel: AgendaPanel
+    private let positions: PanelPositionStore
     private var previousApp: NSRunningApplication?
+    /// Last frame set by `show()`. A move to another frame came from the user.
+    private var placedFrame: NSRect?
     /// Called after the panel was hidden.
     var onHide: (() -> Void)?
     /// Called just before the panel is shown.
@@ -17,8 +20,9 @@ final class PanelController: NSObject, NSWindowDelegate {
 
     var isVisible: Bool { panel.isVisible }
 
-    init<Content: View>(rootView: Content) {
+    init<Content: View>(rootView: Content, positions: PanelPositionStore = .standard) {
         panel = AgendaPanel(contentRect: NSRect(origin: .zero, size: ScreenPlacement.preferredSize))
+        self.positions = positions
         super.init()
 
         let effect = NSVisualEffectView()
@@ -68,7 +72,9 @@ final class PanelController: NSObject, NSWindowDelegate {
         onShow?()
         let screen = Self.screenWithMouse() ?? NSScreen.main
         if let screen {
-            panel.setFrame(ScreenPlacement.frame(screenVisibleFrame: screen.visibleFrame), display: false)
+            let frame = Self.frame(on: screen, positions: positions)
+            placedFrame = frame
+            panel.setFrame(frame, display: false)
         }
         // No NSApp.activate: a non-activating panel can be key while the other app stays active.
         panel.makeKeyAndOrderFront(nil)
@@ -101,8 +107,36 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    nonisolated func windowDidMove(_ notification: Notification) {
+        MainActor.assumeIsolated {
+            guard panel.isVisible, panel.frame != placedFrame, let screen = panel.screen else { return }
+            let offset = ScreenPlacement.offset(of: panel.frame, in: screen.visibleFrame)
+            positions.save(offset, forScreen: screen.positionID)
+            log.debug("moved; offset=\(offset.x),\(offset.y)")
+        }
+    }
+
+    private static func frame(on screen: NSScreen, positions: PanelPositionStore) -> NSRect {
+        let vf = screen.visibleFrame
+        if let offset = positions.offset(forScreen: screen.positionID) {
+            return ScreenPlacement.frame(savedOffset: offset, screenVisibleFrame: vf)
+        }
+        return ScreenPlacement.frame(screenVisibleFrame: vf)
+    }
+
     private static func screenWithMouse() -> NSScreen? {
         let mouse = NSEvent.mouseLocation
         return NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }
+    }
+}
+
+private extension NSScreen {
+    /// Stable display ID for saved panel positions.
+    var positionID: String {
+        let number = deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber
+        if let number, let uuid = CGDisplayCreateUUIDFromDisplayID(number.uint32Value)?.takeRetainedValue() {
+            return CFUUIDCreateString(nil, uuid) as String
+        }
+        return localizedName
     }
 }

@@ -12,9 +12,10 @@ final class AgendaPanelUITests: XCTestCase {
         app?.terminate()
     }
 
-    private func launch(_ extra: [String] = []) {
+    private func launch(_ extra: [String] = [], resetPosition: Bool = true) {
         app = XCUIApplication()
-        app.launchArguments = ["-useMockData", "YES", "-openPanelOnLaunch", "YES", "-mockScenario", "normal"] + extra
+        app.launchArguments = ["-useMockData", "YES", "-openPanelOnLaunch", "YES", "-mockScenario", "normal",
+                               "-resetPanelPosition", resetPosition ? "YES" : "NO"] + extra
         app.launch()
         XCTAssertTrue(panel.waitForExistence(timeout: 10), "Panel did not open")
     }
@@ -34,7 +35,11 @@ final class AgendaPanelUITests: XCTestCase {
         XCTAssertTrue(element("section.schedule").exists)
         XCTAssertTrue(element("section.tasks").exists)
         XCTAssertTrue(element("section.overdue").exists)
-        XCTAssertTrue(element("section.inbox").exists)
+        // The Inbox header is inside its toggle button, so the button is the accessibility element.
+        let inbox = element("inboxToggle")
+        XCTAssertTrue(inbox.exists)
+        XCTAssertEqual(inbox.label, "Inbox")
+        XCTAssertEqual(inbox.value as? String, "2 tasks")
         XCTAssertTrue(element("event.standup").exists)
         XCTAssertTrue(element("task.o1").exists)
         XCTAssertTrue(text("dayTitle").hasPrefix("Today"))
@@ -123,6 +128,59 @@ final class AgendaPanelUITests: XCTestCase {
         XCTAssertTrue(panel.waitForExistence(timeout: 10))
         XCTAssertTrue(element("signedOutBanner").exists)
         XCTAssertTrue(element("connectButton").exists)
+    }
+
+    func testDragHeaderMovesPanelAndKeepsPosition() {
+        launch()
+        let before = panel.frame
+        let title = element("dayTitle").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        title.press(forDuration: 0.3, thenDragTo: title.withOffset(CGVector(dx: -120, dy: 80)))
+        let moved = panel.frame
+        XCTAssertEqual(moved.minX, before.minX - 120, accuracy: 3)
+        XCTAssertEqual(moved.minY, before.minY + 80, accuracy: 3)
+        XCTAssertEqual(moved.size, before.size)
+
+        // Empty header space also moves the panel.
+        let header = panel.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.03))
+        header.press(forDuration: 0.3, thenDragTo: header.withOffset(CGVector(dx: 40, dy: 0)))
+        XCTAssertEqual(panel.frame.minX, moved.minX + 40, accuracy: 3)
+        let final = panel.frame
+
+        // The next launch opens the panel where the user left it.
+        app.terminate()
+        launch(resetPosition: false)
+        XCTAssertEqual(panel.frame.origin.x, final.origin.x, accuracy: 1)
+        XCTAssertEqual(panel.frame.origin.y, final.origin.y, accuracy: 1)
+
+        // A drag in the list does not move the panel.
+        let list = element("agendaList").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        list.press(forDuration: 0.3, thenDragTo: list.withOffset(CGVector(dx: 60, dy: 0)))
+        XCTAssertEqual(panel.frame.origin.x, final.origin.x, accuracy: 1)
+    }
+
+    func testSettingsResetsPanelPosition() {
+        launch()
+        let before = panel.frame
+        let title = element("dayTitle").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        title.press(forDuration: 0.3, thenDragTo: title.withOffset(CGVector(dx: 150, dy: 0)))
+        XCTAssertNotEqual(panel.frame.origin.x, before.origin.x, accuracy: 3)
+
+        key(.init(","), .command)
+        let window = app.windows["settingsWindow"]
+        XCTAssertTrue(window.waitForExistence(timeout: 5))
+        window.tabs["General"].click()
+        let reset = element("resetPanelPosition")
+        XCTAssertTrue(reset.waitForExistence(timeout: 3))
+        let attachment = XCTAttachment(screenshot: window.screenshot())
+        attachment.name = "Settings – General"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        reset.click()
+
+        app.terminate()
+        launch(resetPosition: false)
+        XCTAssertEqual(panel.frame.origin.x, before.origin.x, accuracy: 1)
+        XCTAssertEqual(panel.frame.origin.y, before.origin.y, accuracy: 1)
     }
 
     func testErrorBannerShows() {

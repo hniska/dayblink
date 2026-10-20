@@ -28,6 +28,7 @@ struct DayHeader: View {
         .padding(.horizontal, 14)
         .padding(.top, 12)
         .padding(.bottom, 6)
+        .background(WindowDragArea())
     }
 
     private var title: String {
@@ -54,5 +55,18 @@ private struct HeaderButton: View {
         .help(help)
         .accessibilityLabel(help)
         .accessibilityIdentifier(id)
+    }
+}
+
+/// Lets the user move the panel with a drag on this area.
+private struct WindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { DragView() }
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class DragView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+        override func mouseDown(with event: NSEvent) {
+            window?.performDrag(with: event)
+        }
     }
 }
