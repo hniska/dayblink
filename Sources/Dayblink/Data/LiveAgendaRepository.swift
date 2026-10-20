@@ -208,13 +208,42 @@ final class LiveAgendaRepository: AgendaRepository {
         }
     }
 
-    // MARK: - Task actions (Milestone 5)
+    // MARK: - Task actions
 
+    /// Optimistic change with rollback. Offline: no request, the change is refused.
     func setCompleted(_ completed: Bool, taskID: String) async throws {
-        throw RepositoryError(message: "Changing tasks is not available yet.")
+        guard isOnline() else { throw RepositoryError(message: "Offline – changes are disabled") }
+        guard let task = tasks.first(where: { $0.id == taskID }) else { return }
+        let changeID = try await store.beginChange(completed ? .complete : .uncomplete, task: task, now: clock())
+        await reload()
+        do {
+            let server = try await tasksService.setCompleted(completed, taskID: task.id, listID: task.listId)
+            try await store.finishChange(changeID, serverTask: server)
+            await reload()
+        } catch {
+            try? await store.rollbackChange(changeID)
+            await reload()
+            throw RepositoryError(message: "Could not update “\(task.title)”. \(error.localizedDescription)")
+        }
     }
 
+    /// Shows the task at once with a temporary id, then replaces it with the server task.
     func addTask(title: String, listID: String, due: DateComponents?) async throws {
-        throw RepositoryError(message: "Adding tasks is not available yet.")
+        guard isOnline() else { throw RepositoryError(message: "Offline – changes are disabled") }
+        let temp = AgendaTask(
+            id: "local-\(UUID().uuidString)", listId: listID, title: title, notes: nil, due: due,
+            status: .needsAction, completedAt: nil, position: nil, parentId: nil, url: nil
+        )
+        let changeID = try await store.beginChange(.insert, task: temp, now: clock())
+        await reload()
+        do {
+            let server = try await tasksService.insert(title: title, listID: listID, due: due)
+            try await store.finishChange(changeID, serverTask: server)
+            await reload()
+        } catch {
+            try? await store.rollbackChange(changeID)
+            await reload()
+            throw RepositoryError(message: "Could not add “\(title)”. \(error.localizedDescription)")
+        }
     }
 }

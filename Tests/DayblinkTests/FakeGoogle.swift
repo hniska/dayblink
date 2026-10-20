@@ -18,6 +18,8 @@ final class FakeGoogle: HTTPTransport, @unchecked Sendable {
     /// Return a reply to replace the normal route.
     var override: ((URLRequest) -> Reply?)?
     var offline = false
+    /// Tasks created with POST. They show in the next LIST_A open-tasks response.
+    private var created: [[String: Any]] = []
 
     var requests: [URLRequest] { lock.withLock { _requests } }
 
@@ -55,10 +57,29 @@ final class FakeGoogle: HTTPTransport, @unchecked Sendable {
         if path.hasSuffix("/users/@me/lists") {
             return ok("tasklists")
         }
-        if path.contains("/tasks/v1/lists/") && path.hasSuffix("/tasks") && request.httpMethod != "POST" {
+        if path.contains("/tasks/v1/lists/") && request.httpMethod == "POST" {
+            let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
+            var task: [String: Any] = ["id": "server-\(created.count + 1)", "status": "needsAction", "updated": "2026-10-20T08:00:00.000Z"]
+            task["title"] = body["title"]
+            task["due"] = body["due"]
+            created.append(task)
+            return (200, [:], try! JSONSerialization.data(withJSONObject: task))
+        }
+        if path.contains("/tasks/v1/lists/") && request.httpMethod == "PATCH" {
+            let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any] ?? [:]
+            let id = request.url!.lastPathComponent
+            var task: [String: Any] = ["id": id, "title": "Patched", "status": body["status"] ?? "needsAction", "updated": "2026-10-20T08:00:00.000Z"]
+            if body["status"] as? String == "completed" { task["completed"] = "2026-10-20T08:00:00.000Z" }
+            task["due"] = "2026-10-20T00:00:00.000Z"
+            return (200, [:], try! JSONSerialization.data(withJSONObject: task))
+        }
+        if path.contains("/tasks/v1/lists/") && path.hasSuffix("/tasks") {
             guard path.contains("/lists/LIST_A/") else { return (200, [:], empty) }
             if q["showCompleted"] == "false" {
-                return ok(q["pageToken"] == "TASK_PAGE_2" ? "tasks-open-page2" : "tasks-open-page1")
+                if q["pageToken"] != "TASK_PAGE_2" { return ok("tasks-open-page1") }
+                var json = try! JSONSerialization.jsonObject(with: Fixture.data("tasks-open-page2")) as! [String: Any]
+                json["items"] = (json["items"] as? [[String: Any]] ?? []) + created
+                return (200, [:], try! JSONSerialization.data(withJSONObject: json))
             }
             return (200, [:], Self.filterCompleted(Fixture.data("tasks-completed"), completedMin: q["completedMin"]))
         }
