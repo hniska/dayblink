@@ -62,6 +62,8 @@ protocol AgendaRepository: AnyObject {
     var account: AccountStatus { get }
 
     func start()
+    /// The panel opened. Refreshes when the data is stale.
+    func panelDidOpen()
     /// Makes sure that data for the day is available. Does not wait for the network.
     func ensureLoaded(for day: AgendaDay)
     func refresh() async

@@ -1,0 +1,8 @@
+{
+  "kind": "calendar#calendarList",
+  "nextPageToken": "CAL_PAGE_2",
+  "items": [
+    { "id": "me@niska.se", "summary": "me@niska.se", "backgroundColor": "#9fc6e7", "primary": true, "selected": true },
+    { "id": "team@group.calendar.google.com", "summary": "Team", "summaryOverride": "Team (shared)", "backgroundColor": "#f691b2" }
+  ]
+}

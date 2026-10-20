@@ -1,0 +1,13 @@
+{
+  "kind": "tasks#tasks",
+  "items": [
+    { "id": "done-recent", "title": "Book flights", "status": "completed", "due": "2026-10-18T00:00:00.000Z",
+      "completed": "2026-10-18T15:00:00.000Z", "position": "00000000000000000004", "hidden": true,
+      "updated": "2026-10-18T15:00:00.000Z" },
+    { "id": "done-old", "title": "Old thing", "status": "completed",
+      "completed": "2026-09-20T15:00:00.000Z", "position": "00000000000000000005",
+      "updated": "2026-09-20T15:00:00.000Z" },
+    { "id": "open-today", "title": "Review proposal", "status": "needsAction", "due": "2026-10-20T00:00:00.000Z",
+      "position": "00000000000000000001", "updated": "2026-10-19T07:00:00.000Z" }
+  ]
+}

@@ -99,4 +99,17 @@ final class GoogleAuthServiceTests {
         #expect(cleared)
         #expect(await service.state == .signedOut(.never))
     }
+
+    @Test func invalidGrantDuringSyncShowsSignedOutInRepository() async throws {
+        StubURLProtocol.reset { _ in .json(["error": "invalid_grant"], status: 400) }
+        try store.save(AuthFixtures.authState(expiresIn: -60))
+        let localStore = try LocalStore.make(inMemory: true)
+        let (repo, _) = try LiveAgendaRepositoryTests.make(
+            google: FakeGoogle(), store: localStore, authStore: store, now: Date()
+        )
+        #expect(repo.account == .signedIn(email: "you@niska.se"))
+        await repo.refresh()
+        #expect(repo.account == .signedOut(.expired))
+        #expect(store.data == nil)
+    }
 }

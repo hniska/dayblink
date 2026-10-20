@@ -1,6 +1,6 @@
 import Foundation
 
-struct AgendaTask: Identifiable, Hashable, Sendable {
+struct AgendaTask: Identifiable, Hashable, Sendable, Codable {
     enum Status: String, Sendable, Codable {
         case needsAction
         case completed

@@ -1,0 +1,24 @@
+{
+  "kind": "calendar#events",
+  "timeZone": "Europe/Stockholm",
+  "nextPageToken": "EV_PAGE_2",
+  "items": [
+    {
+      "id": "allday1", "status": "confirmed", "summary": "Offsite",
+      "htmlLink": "https://www.google.com/calendar/event?eid=allday1",
+      "start": { "date": "2026-10-20" }, "end": { "date": "2026-10-22" },
+      "updated": "2026-10-01T10:00:00.000Z"
+    },
+    {
+      "id": "standup_20261020T070000Z", "status": "confirmed", "summary": "Daily standup",
+      "recurringEventId": "standup",
+      "htmlLink": "https://www.google.com/calendar/event?eid=s1",
+      "start": { "dateTime": "2026-10-20T09:00:00+02:00", "timeZone": "Europe/Stockholm" },
+      "end": { "dateTime": "2026-10-20T09:30:00+02:00", "timeZone": "Europe/Stockholm" }
+    },
+    {
+      "id": "cancelled1", "status": "cancelled", "summary": "Cancelled meeting",
+      "start": { "dateTime": "2026-10-20T10:00:00+02:00" }, "end": { "dateTime": "2026-10-20T11:00:00+02:00" }
+    }
+  ]
+}

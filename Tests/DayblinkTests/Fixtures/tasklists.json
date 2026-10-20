@@ -1,0 +1,7 @@
+{
+  "kind": "tasks#taskLists",
+  "items": [
+    { "id": "LIST_A", "title": "My Tasks" },
+    { "id": "LIST_B", "title": "Work" }
+  ]
+}

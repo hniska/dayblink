@@ -1,0 +1,11 @@
+{
+  "kind": "tasks#tasks",
+  "nextPageToken": "TASK_PAGE_2",
+  "items": [
+    { "id": "open-today", "title": "Review proposal", "status": "needsAction", "due": "2026-10-20T00:00:00.000Z",
+      "position": "00000000000000000001", "webViewLink": "https://tasks.google.com/task/open-today",
+      "updated": "2026-10-19T08:00:00.000Z" },
+    { "id": "open-undated", "title": "Read RFC", "status": "needsAction", "position": "00000000000000000002",
+      "updated": "2026-10-10T08:00:00.000Z" }
+  ]
+}

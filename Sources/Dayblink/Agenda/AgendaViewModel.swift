@@ -78,6 +78,7 @@ final class AgendaViewModel {
         }
         isQuickAddActive = false
         openCount += 1
+        repository.panelDidOpen()
         repository.ensureLoaded(for: selectedDay)
         syncSelection()
     }

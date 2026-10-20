@@ -74,6 +74,8 @@ final class MockAgendaRepository: AgendaRepository {
 
     func ensureLoaded(for day: AgendaDay) {}
 
+    func panelDidOpen() {}
+
     func refresh() async {
         guard hasLoaded, scenario != .offline, scenario != .signedOut else { return }
         let last = syncStatus.lastSuccess
