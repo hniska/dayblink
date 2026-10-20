@@ -57,6 +57,20 @@ struct GoogleServicesTests {
         #expect(FakeGoogle.query(google.requests[1])["pageToken"] == "EV_PAGE_2")
     }
 
+    /// Regression: Google reads a raw "+" in the query as a space, and rejects "…00:00:00 02:00" with HTTP 400.
+    @Test func eventsTimeOffsetPlusIsPercentEncodedOnTheWire() async throws {
+        _ = try await CalendarService(client: client).events(calendar: primary, window: CalendarService.window(around: day), timeZone: sthlm.timeZone)
+        let raw = try #require(google.requests.first?.url?.query(percentEncoded: true))
+        #expect(raw.contains("timeMin=2026-10-17T00:00:00%2B02:00"))
+        #expect(raw.contains("timeMax=2026-10-28T00:00:00%2B01:00"))
+        #expect(!raw.contains("+"))
+    }
+
+    @Test func plusInAnyQueryValueIsPercentEncoded() throws {
+        let url = GoogleURL.make("https://example.com/x", query: ["q": "a+b c&d"])
+        #expect(url.query(percentEncoded: true) == "q=a%2Bb%20c%26d")
+    }
+
     @Test func tasksTwoQueriesAndMapping() async throws {
         let today = day
         let tasks = try await TasksService(client: client).tasks(listID: "LIST_A", completedMin: TasksService.completedMin(today: today))

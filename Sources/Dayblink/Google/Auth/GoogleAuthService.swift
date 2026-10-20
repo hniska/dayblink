@@ -32,8 +32,12 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
 
     private func loadStoredState() {
         do {
-            guard let stored = try store.load(), stored.isAuthorized, stored.refreshToken != nil else { return }
+            guard let stored = try store.load(), stored.isAuthorized, stored.refreshToken != nil else {
+                log.info("No stored sign-in")
+                return
+            }
             adopt(stored)
+            log.info("Loaded the stored sign-in")
         } catch {
             log.error("Could not load the stored auth state: \(error.localizedDescription, privacy: .public)")
         }
@@ -54,7 +58,10 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
     // MARK: - Sign in
 
     func signIn() async throws {
-        guard config.isConfigured else { throw AuthError.notConfigured }
+        guard config.isConfigured else {
+            log.error("Sign-in stopped: this build has no Google client ID")
+            throw AuthError.notConfigured
+        }
         let handler = OIDRedirectHTTPHandler(successURL: URL(string: "https://www.google.com/")!)
         redirectHandler = handler
         defer {
@@ -64,7 +71,11 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
         var listenerError: NSError?
         // Port 0 → random free port; AppAuth binds to INADDR_LOOPBACK only.
         let redirectURL = handler.startHTTPListener(&listenerError)
-        if let listenerError { throw AuthError.failed(listenerError.localizedDescription) }
+        if let listenerError {
+            log.error("Sign-in stopped: loopback listener failed: \(listenerError.localizedDescription, privacy: .public)")
+            throw AuthError.failed(listenerError.localizedDescription)
+        }
+        log.info("Sign-in started; browser opens, redirect to port \(redirectURL.port ?? 0)")
 
         let request = config.authorizationRequest(redirectURL: redirectURL)
         setState(.signingIn)
@@ -87,8 +98,10 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
             let nsError = error as NSError
             if nsError.domain == OIDGeneralErrorDomain,
                nsError.code == OIDErrorCode.userCanceledAuthorizationFlow.rawValue {
+                log.info("Sign-in cancelled")
                 throw AuthError.cancelled
             }
+            log.error("Sign-in failed: \(Self.describe(error), privacy: .public)")
             throw error
         }
         NSApp.activate(ignoringOtherApps: true)
@@ -98,12 +111,15 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
     /// Checks scopes, then saves and uses the new state.
     func accept(_ newState: OIDAuthState) throws {
         let granted = newState.lastTokenResponse?.scope ?? newState.scope
-        guard OAuthConfig.missingScopes(granted: granted).isEmpty else {
+        let missing = OAuthConfig.missingScopes(granted: granted)
+        guard missing.isEmpty else {
+            log.error("Sign-in refused: scopes not granted: \(missing.sorted().joined(separator: " "), privacy: .public)")
             setState(.signedOut(.missingScopes))
             throw AuthError.missingScopes
         }
         try store.save(newState)
         adopt(newState)
+        log.info("Signed in; all required scopes granted")
     }
 
     // MARK: - Tokens
@@ -124,9 +140,11 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
             }
         } catch {
             if Self.isInvalidGrant(error) {
+                log.error("Token refresh refused (invalid_grant); sign-in expired")
                 expire()
                 throw AuthError.expired
             }
+            log.error("Could not get an access token: \(Self.describe(error), privacy: .public)")
             throw error
         }
     }
@@ -156,8 +174,15 @@ final class GoogleAuthService: NSObject, GoogleAuthProviding {
         }
         authState = nil
         try store.delete()
+        log.info("Signed out")
         setState(.signedOut(.never))
         await onSignedOut?()
+    }
+
+    /// Error domain, code and text. AppAuth puts Google's OAuth error (for example `access_denied`) in the text.
+    nonisolated static func describe(_ error: Error) -> String {
+        let e = error as NSError
+        return "\(e.domain) \(e.code): \(e.localizedDescription)"
     }
 
     // MARK: - ID token
@@ -190,8 +215,10 @@ extension GoogleAuthService: OIDAuthStateChangeDelegate, OIDAuthStateErrorDelega
     }
 
     nonisolated func authState(_ state: OIDAuthState, didEncounterAuthorizationError error: any Error) {
+        let invalidGrant = Self.isInvalidGrant(error)
+        log.error("Authorization error (invalid_grant: \(invalidGrant)): \(Self.describe(error), privacy: .public)")
         onMain {
-            guard state === self.authState, Self.isInvalidGrant(error) else { return }
+            guard state === self.authState, invalidGrant else { return }
             self.expire()
         }
     }

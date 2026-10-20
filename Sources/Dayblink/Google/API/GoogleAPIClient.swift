@@ -1,6 +1,8 @@
 import Foundation
 
-/// Sends authorized requests to Google APIs. Does not log request or response bodies.
+/// Sends authorized requests to Google APIs.
+/// Logs the endpoint without IDs, the status and the time. For errors, it also logs Google's error reason.
+/// It does not log request bodies or successful response bodies.
 struct GoogleAPIClient: Sendable {
     let auth: any GoogleAuthProviding
     let transport: any HTTPTransport
@@ -60,9 +62,21 @@ struct GoogleAPIClient: Sendable {
     private func perform(_ request: URLRequest, token: String) async throws -> (Data, HTTPURLResponse) {
         var request = request
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let method = request.httpMethod ?? "GET"
+        let endpoint = APILog.endpoint(request.url)
+        let started = Date()
         do {
-            return try await transport.send(request)
+            let (data, response) = try await transport.send(request)
+            let ms = Int(Date().timeIntervalSince(started) * 1000)
+            if (200..<300).contains(response.statusCode) {
+                APILog.logger.debug("\(method, privacy: .public) \(endpoint, privacy: .public) → \(response.statusCode) in \(ms) ms")
+            } else {
+                let reason = APILog.errorSummary(data) ?? "no Google error body"
+                APILog.logger.error("\(method, privacy: .public) \(endpoint, privacy: .public) → HTTP \(response.statusCode) in \(ms) ms: \(reason, privacy: .public)")
+            }
+            return (data, response)
         } catch let error as URLError {
+            APILog.logger.error("\(method, privacy: .public) \(endpoint, privacy: .public) → network error \(error.code.rawValue): \(error.localizedDescription, privacy: .public)")
             throw GoogleError.from(error)
         }
     }

@@ -37,7 +37,12 @@ enum GoogleURL {
             .joined()
         let items = query.compactMap { key, value in value.map { URLQueryItem(name: key, value: $0) } }
             .sorted { $0.name < $1.name }
-        if !items.isEmpty { components.queryItems = items }
+        if !items.isEmpty {
+            components.queryItems = items
+            // URLComponents keeps "+" as is, but Google reads it as a space (form encoding).
+            // Without this, a time offset such as "+02:00" becomes " 02:00" and Google returns HTTP 400.
+            components.percentEncodedQuery = components.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        }
         return components.url!
     }
 
