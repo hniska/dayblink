@@ -3,6 +3,7 @@ import OSLog
 import SwiftUI
 
 private let log = Logger(subsystem: "se.niska.dayblink", category: "panel")
+private let signposter = OSSignposter(subsystem: "se.niska.dayblink", category: .pointsOfInterest)
 
 /// Owns the agenda panel: placement, show/hide, and dismissal rules.
 @MainActor
@@ -58,6 +59,8 @@ final class PanelController: NSObject, NSWindowDelegate {
     }
 
     func show() {
+        // Shortcut → first frame. Target: < 150 ms with warm data (see Instruments, Points of Interest).
+        let interval = signposter.beginInterval("ShowPanel")
         let frontmost = NSWorkspace.shared.frontmostApplication
         if frontmost?.processIdentifier != ProcessInfo.processInfo.processIdentifier {
             previousApp = frontmost
@@ -69,6 +72,7 @@ final class PanelController: NSObject, NSWindowDelegate {
         }
         // No NSApp.activate: a non-activating panel can be key while the other app stays active.
         panel.makeKeyAndOrderFront(nil)
+        DispatchQueue.main.async { signposter.endInterval("ShowPanel", interval) }
         log.debug("show; frontmost=\(frontmost?.bundleIdentifier ?? "-", privacy: .public) isKey=\(self.panel.isKeyWindow)")
     }
 

@@ -11,10 +11,11 @@ struct AccountSection: View {
             case let .signedIn(email):
                 LabeledContent("Google account", value: email)
                     .accessibilityIdentifier("accountEmail")
-                HStack {
-                    Button("Disconnect") { run { await repository.signOut() } }
-                    Button("Clear Cache and Sign Out", role: .destructive) { run { await repository.signOut() } }
-                }
+                Button("Disconnect and Clear Cache", role: .destructive) { run { await repository.signOut() } }
+                    .accessibilityIdentifier("disconnectGoogle")
+                Text("Revokes access, deletes the sign-in from the Keychain, and deletes cached events and tasks.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
             case .signingIn:
                 HStack {
                     ProgressView().controlSize(.small)
