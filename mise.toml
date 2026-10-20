@@ -10,5 +10,8 @@ run = "xcodebuild build -scheme Dayblink -destination 'platform=macOS' -derivedD
 [tasks.test]
 run = "xcodebuild test -scheme Dayblink -destination 'platform=macOS' -derivedDataPath build/DerivedData"
 
+[tasks.test-scripts]
+run = "scripts/test-check-google-client.sh"
+
 [tasks.unit]
 run = "xcodebuild test -scheme Dayblink -destination 'platform=macOS' -derivedDataPath build/DerivedData -only-testing:DayblinkTests"

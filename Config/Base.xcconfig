@@ -1,5 +1,5 @@
-// Values for GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET come from Secrets.xcconfig.
-// Copy Secrets.example.xcconfig to Secrets.xcconfig and enter the values.
+// Release builds: scripts/release.sh gives GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on the command line.
+// Builds from source: copy Secrets.example.xcconfig to Secrets.xcconfig and enter the values of your own client.
 GOOGLE_CLIENT_ID =
 GOOGLE_CLIENT_SECRET =
 

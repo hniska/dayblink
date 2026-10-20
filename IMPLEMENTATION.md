@@ -23,7 +23,7 @@ Files:
   - Target `DayblinkTests` (unit, Swift Testing).
   - Target `DayblinkUITests` (XCUITest).
   - SwiftPM packages: `sindresorhus/KeyboardShortcuts` pinned `exact: 3.1.0` and `openid/AppAuth-iOS` (product `AppAuth`) pinned `exact: 2.1.0`. AppAuth 3.0.0 exists, but its main change is Xcode 27 support; we use Xcode 26.6. Update the pins only on purpose. Do not add other packages. Use `SMAppService` for launch at login.
-  - `Config/Base.xcconfig` includes `Config/Secrets.xcconfig` (optional, ignored). It supplies `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `Info.plist`.
+  - `Config/Base.xcconfig` includes `Config/Secrets.xcconfig` (optional, ignored). It supplies `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `Info.plist`. Release builds do not use it: `scripts/release.sh` gives the maintainer's client values on the `xcodebuild` command line, and `scripts/check-google-client.sh` makes sure that they are in the built app. Users do not create a Google Cloud project.
   - `Config/Secrets.example.xcconfig` — committed template.
 
 Source layout (one folder for each module in plan.md §4):
@@ -121,7 +121,7 @@ let googleScopes = [
 
 The `tasks` scope also allows deletion. Dayblink must use only list, insert and patch (complete). Do not add a delete call.
 
-Google Cloud setup (manual — the user does these steps):
+Google Cloud setup (manual — the **maintainer** does these steps one time; users only click Connect. For the release, publish the app as External and get sensitive-scope verification, see README "Publish the Google OAuth app"):
 1. Create a Google Cloud project named "Dayblink", in the Workspace organization.
 2. Enable "Google Calendar API" and "Google Tasks API".
 3. Configure the OAuth consent screen (Google Auth Platform). Set Audience to **Internal** if you can. Add the scopes above. A Workspace administrator can have to approve the app.

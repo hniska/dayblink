@@ -24,7 +24,7 @@ enum AuthError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .notConfigured: "Google client ID is not configured. See Config/Secrets.example.xcconfig."
+        case .notConfigured: "This build has no Google client ID. See \"Use your own OAuth client\" in the README."
         case .notSignedIn: "Not connected to Google."
         case .expired: "Google sign-in expired. Reconnect Google."
         case .missingScopes: "Dayblink needs access to Calendar and Tasks."
