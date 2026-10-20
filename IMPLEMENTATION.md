@@ -156,7 +156,7 @@ Code:
   - `signOut()`: POST to `https://oauth2.googleapis.com/revoke` with the refresh token (best effort), then delete the Keychain item and the local cache.
 - `AuthStateStore` over `Keychain` (`SecItem*`, generic password, service `se.niska.dayblink`, `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`). Store the `OIDAuthState` archive (`NSKeyedArchiver`, secure coding). The access token is only valid for 1 hour and the Keychain protects it, so it is acceptable to keep it in the archive.
 - `GoogleAPIClient`: uses `HTTPTransport` (protocol; default is `URLSession`). It adds the Bearer token. On 401 it calls `validAccessToken(forceRefresh: true)` (AppAuth can think that a rejected token is still valid until its recorded expiry, so a normal call can return the same token) and retries one time. A second 401 → `.unauthorized`. It maps errors to `GoogleError` (`.unauthorized`, `.rateLimited(retryAfter)`, `.server`, `.offline`, `.decoding`). It does not log request or response bodies.
-- Settings › Account: "Connect Google Workspace", "Disconnect", and show the connected email.
+- Settings › Account: "Connect Google Account", "Disconnect", and show the connected email.
 - Future: Google installed-app OAuth does not support incremental authorization well. If a later version needs Calendar write access, start a new sign-in with the full scope set.
 
 **Tests:**

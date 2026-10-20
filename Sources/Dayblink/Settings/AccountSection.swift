@@ -26,9 +26,9 @@ struct AccountSection: View {
                      ? "Google sign-in expired. Reconnect to continue."
                      : reason == .missingScopes
                      ? "Dayblink needs access to Calendar and Tasks. Allow both on the Google consent screen."
-                     : "Connect your Google Workspace account. Dayblink reads your calendars and reads and changes your tasks.")
+                     : "Connect your Google account (Gmail or Google Workspace). Dayblink reads your calendars and reads and changes your tasks.")
                     .foregroundStyle(.secondary)
-                Button(reason == .expired ? "Reconnect Google" : "Connect Google Workspace") {
+                Button(reason == .expired ? "Reconnect Google" : "Connect Google Account") {
                     run { try await repository.signIn() }
                 }
                 .accessibilityIdentifier("connectGoogle")

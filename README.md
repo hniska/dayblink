@@ -4,7 +4,7 @@ Dayblink is a keyboard-first daily planner for macOS 14 and later. It shows the 
 
 Push `⌥⌘D` in any app. The panel opens on the screen that has the mouse pointer. Read your agenda, complete or add tasks, then push `Esc`. The app that you used before gets the focus again.
 
-Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of your Google Workspace data. There is no Dayblink server: the app connects directly to Google.
+Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of your Google data. A personal Google account (Gmail) and a Google Workspace account both work. There is no Dayblink server: the app connects directly to Google.
 
 ## Contents
 
@@ -68,12 +68,12 @@ Launch arguments:
 You do not need a Google Cloud project. The release build of Dayblink has its own Google OAuth client.
 
 1. Start Dayblink. Open **Settings › Account**.
-2. Click **Connect Google Workspace**. Your default browser opens.
+2. Click **Connect Google Account**. You can use a personal Google account (Gmail) or a Google Workspace account. Your default browser opens.
 3. Sign in and give access.
 
 **Note:** Google must verify Dayblink before it is a "verified app". Until then, Google shows the screen "Google hasn't verified this app". To continue, click **Advanced**, then **Go to Dayblink**.
 
-**Note:** Your Google Workspace administrator can block apps that are not verified. If Google shows "Access blocked", ask your administrator to trust the Dayblink client ID in **Admin console › Security › Access and data control › API controls**.
+**Note (only Google Workspace accounts):** Your administrator can block apps that are not verified. If Google shows "Access blocked", ask your administrator to trust the Dayblink client ID in **Admin console › Security › Access and data control › API controls**.
 
 ## Use Dayblink
 
@@ -175,7 +175,7 @@ Do these steps only if you build Dayblink from source. A build from source has n
 1. In the [Google Cloud console](https://console.cloud.google.com), create a project with the name "Dayblink".
 2. Enable the **Google Calendar API** and the **Google Tasks API**.
 3. Configure the OAuth consent screen (Google Auth Platform):
-   - Set **Audience** to **Internal** if you use Google Workspace.
+   - Set **Audience**. **Internal** is possible only in a Google Workspace organization, and then only accounts of that organization can sign in. For a personal Google account (Gmail), you must use **External**.
    - Add these scopes:
      - `openid`
      - `email`
@@ -196,7 +196,7 @@ Do these steps only if you build Dayblink from source. A build from source has n
    mise run gen && mise run build
    ```
 
-7. Start Dayblink. Open **Settings › Account** and click **Connect Google Workspace**. Your default browser opens. Sign in and give access.
+7. Start Dayblink. Open **Settings › Account** and click **Connect Google Account**. Your default browser opens. Sign in and give access.
 
 **Caution:** If the Audience is **External** and the app is in **Testing** mode, Google stops the refresh token after 7 days. Then you must sign in again each week. Use **Internal**, or publish the app.
 
