@@ -66,7 +66,7 @@ struct AgendaView: View {
             .focusable()
             .focused($listFocused)
             .focusEffectDisabled()
-            .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow, .return, .space]) { press in
+            .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow, .return, .space, "t"]) { press in
                 handle(press)
             }
             .onChange(of: model.selectedItem) { _, id in
@@ -86,6 +86,7 @@ struct AgendaView: View {
         case .rightArrow: model.nextDay()
         case .return: model.openSelected()
         case .space: model.toggleSelectedTask()
+        case "t": model.goToToday()
         default: return .ignored
         }
         return .handled

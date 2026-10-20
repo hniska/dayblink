@@ -84,6 +84,7 @@ You do not need a Google Cloud project. The release build of Dayblink has its ow
 | `⌥⌘D` | Open or close the panel (you can change it in Settings) |
 | `↑` / `↓` | Select the previous or next item |
 | `←` / `→` | Show the previous or next day |
+| `T` | Show today |
 | `Return` | Open the selected event or task in Google |
 | `Space` | Complete the selected task, or mark it as not complete |
 | `⌘N` | Add a task to the selected day |

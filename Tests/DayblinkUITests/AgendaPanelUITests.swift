@@ -111,6 +111,19 @@ final class AgendaPanelUITests: XCTestCase {
         XCTAssertEqual(text("dayTitle"), todayTitle)
     }
 
+    func testTKeyGoesToToday() {
+        launch()
+        let todayTitle = text("dayTitle")
+        key(.rightArrow, times: 2)
+        XCTAssertNotEqual(text("dayTitle"), todayTitle)
+        key(.init("t"))
+        XCTAssertEqual(text("dayTitle"), todayTitle)
+        key(.leftArrow)
+        XCTAssertNotEqual(text("dayTitle"), todayTitle)
+        key(.init("t"))
+        XCTAssertEqual(text("dayTitle"), todayTitle)
+    }
+
     func testDarkMode() {
         launch(["-AppleInterfaceStyle", "Dark"])
         XCTAssertTrue(element("section.schedule").exists)
