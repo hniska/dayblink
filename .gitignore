@@ -3,3 +3,5 @@ DerivedData/
 build/
 Config/Secrets.xcconfig
 .DS_Store
+# OAuth client JSON from Google Cloud console
+client_secret_*.json
