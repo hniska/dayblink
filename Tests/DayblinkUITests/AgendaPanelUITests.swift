@@ -124,6 +124,55 @@ final class AgendaPanelUITests: XCTestCase {
         XCTAssertEqual(text("dayTitle"), todayTitle)
     }
 
+    private func dayID(_ offset: Int) -> (id: String, sameMonth: Bool) {
+        let cal = Calendar.current
+        let today = Date()
+        let day = cal.date(byAdding: .day, value: offset, to: today)!
+        let c = cal.dateComponents([.year, .month, .day], from: day)
+        let id = String(format: "calendarDay.%04d-%02d-%02d", c.year!, c.month!, c.day!)
+        return (id, cal.component(.month, from: today) == c.month!)
+    }
+
+    func testMonthCalendarSelectsDay() {
+        launch()
+        XCTAssertTrue(element("monthCalendar").exists)
+        let todayTitle = text("dayTitle")
+        XCTAssertTrue(element(dayID(0).id).isSelected)
+
+        let target = dayID(2)
+        if !target.sameMonth { element("nextMonth").click() }
+        element(target.id).click()
+        XCTAssertNotEqual(text("dayTitle"), todayTitle)
+        XCTAssertFalse(text("dayTitle").hasPrefix("Today"))
+        XCTAssertTrue(element(target.id).isSelected)
+
+        // The calendar buttons do not take the keyboard focus from the list.
+        key(.init("t"))
+        XCTAssertEqual(text("dayTitle"), todayTitle)
+        XCTAssertTrue(element(dayID(0).id).isSelected)
+    }
+
+    func testMonthArrowsKeepSelectedDay() {
+        launch()
+        let todayTitle = text("dayTitle")
+        let month = text("monthTitle")
+        element("nextMonth").click()
+        XCTAssertNotEqual(text("monthTitle"), month)
+        XCTAssertEqual(text("dayTitle"), todayTitle)
+        element("previousMonth").click()
+        element("previousMonth").click()
+        XCTAssertNotEqual(text("monthTitle"), month)
+        // A day change brings the calendar back to the month of that day.
+        key(.init("t"))
+        XCTAssertEqual(text("monthTitle"), month)
+    }
+
+    func testMonthCalendarHiddenBySetting() {
+        launch(["-showMonthCalendar", "NO"])
+        XCTAssertTrue(element("section.schedule").exists)
+        XCTAssertFalse(element("monthCalendar").exists)
+    }
+
     func testDarkMode() {
         launch(["-AppleInterfaceStyle", "Dark"])
         XCTAssertTrue(element("section.schedule").exists)

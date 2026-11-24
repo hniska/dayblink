@@ -23,6 +23,7 @@ Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of 
 
 - A global keyboard shortcut (`⌥⌘D`) opens and closes the panel. You can change the shortcut.
 - The panel does not take the focus from your current app. Esc or a click outside the panel closes it.
+- A month calendar at the top of the panel. Click a day to show it. Week numbers are ISO 8601 weeks (as in Sweden): a week starts on Monday. Saturday and Sunday show in red. You can hide the calendar in Settings.
 - Sections: **Schedule** (events), **Tasks** (tasks due on the selected day), **Overdue** and an optional **Inbox** (tasks with no date).
 - Complete a task with `Space`. Add a task with `⌘N`. The change shows immediately and goes to Google in the background. If Google refuses the change, Dayblink reverses it and shows a message.
 - A local cache: the panel shows data immediately, also offline. When you are offline, Dayblink shows the cached data, but you cannot change tasks.
@@ -106,7 +107,7 @@ Click the menu bar icon to open the panel ("Show Agenda"), open Settings, or qui
 
 | Tab | Settings |
 |---|---|
-| **General** | Keyboard shortcut, launch at login, menu bar icon, the startup view, show tasks with no date |
+| **General** | Keyboard shortcut, launch at login, menu bar icon, the startup view, show the month calendar, show tasks with no date |
 | **Sources** | The calendars and task lists that Dayblink shows. The default is your primary calendar and all task lists. |
 | **Account** | Connect your Google account, or **Disconnect and Clear Cache** |
 

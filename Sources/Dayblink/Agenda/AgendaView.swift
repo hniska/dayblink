@@ -4,10 +4,21 @@ struct AgendaView: View {
     @Bindable var model: AgendaViewModel
     let openSettings: () -> Void
     @FocusState private var listFocused: Bool
+    @AppStorage(PreferenceKey.showMonthCalendar) private var showMonthCalendar = true
 
     var body: some View {
         VStack(spacing: 0) {
             if let snapshot = model.snapshot {
+                if showMonthCalendar {
+                    MonthCalendarView(
+                        grid: model.monthGrid,
+                        selected: snapshot.day,
+                        today: model.today,
+                        select: model.goToDay,
+                        shiftMonth: model.showMonth(offset:)
+                    )
+                    Divider().opacity(0.5)
+                }
                 DayHeader(
                     day: snapshot.day,
                     isToday: snapshot.isToday,

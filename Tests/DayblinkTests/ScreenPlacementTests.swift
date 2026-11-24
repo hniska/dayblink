@@ -7,7 +7,7 @@ struct ScreenPlacementTests {
     @Test func singleDisplayCentersNearTop() {
         let vf = CGRect(x: 0, y: 0, width: 1728, height: 1080)
         let f = ScreenPlacement.frame(screenVisibleFrame: vf)
-        #expect(f.size == CGSize(width: 440, height: 600))
+        #expect(f.size == CGSize(width: 440, height: 800))
         #expect(f.midX == vf.midX)
         #expect(f.maxY == CGFloat(1080 - 216))
         #expect(vf.contains(f))
@@ -24,7 +24,7 @@ struct ScreenPlacementTests {
     @Test func smallDisplayClampsHeight() {
         let vf = CGRect(x: 0, y: 0, width: 800, height: 500)
         let f = ScreenPlacement.frame(screenVisibleFrame: vf)
-        #expect(f.height <= 600)
+        #expect(f.height <= 800)
         #expect(f.height == CGFloat(500 - 32))
         #expect(vf.contains(f))
         #expect(f.minY >= vf.minY + ScreenPlacement.margin)
@@ -32,8 +32,8 @@ struct ScreenPlacementTests {
 
     @Test func heightNeverExceedsMaximum() {
         let vf = CGRect(x: 0, y: 0, width: 3000, height: 2000)
-        let f = ScreenPlacement.frame(panelSize: CGSize(width: 440, height: 900), screenVisibleFrame: vf)
-        #expect(f.height == 600)
+        let f = ScreenPlacement.frame(panelSize: CGSize(width: 440, height: 1000), screenVisibleFrame: vf)
+        #expect(f.height == 800)
     }
 }
 
@@ -41,7 +41,7 @@ struct MovedPanelPlacementTests {
     let vf = CGRect(x: 0, y: 0, width: 1728, height: 1080)
 
     @Test func offsetRoundTrips() {
-        let moved = CGRect(x: 100, y: 300, width: 440, height: 600)
+        let moved = CGRect(x: 100, y: 100, width: 440, height: 800)
         let offset = ScreenPlacement.offset(of: moved, in: vf)
         #expect(offset == CGPoint(x: 100, y: 180))
         #expect(ScreenPlacement.frame(savedOffset: offset, screenVisibleFrame: vf) == moved)

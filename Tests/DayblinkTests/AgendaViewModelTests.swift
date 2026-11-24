@@ -147,6 +147,49 @@ struct AgendaViewModelTests {
         #expect(opened.first != nil)
     }
 
+    // MARK: - Month calendar
+
+    @Test func monthArrowsChangeMonthButNotSelectedDay() {
+        let clock = Clock(date("2026-10-20T08:00:00Z"))
+        let (vm, _) = make(clock)
+        #expect(vm.monthGrid.month == 10)
+        vm.showMonth(offset: 1)
+        #expect(vm.monthGrid.month == 11)
+        #expect(vm.selectedDay.description == "2026-10-20")
+        vm.showMonth(offset: -3)
+        #expect(vm.monthGrid.year == 2026 && vm.monthGrid.month == 8)
+    }
+
+    @Test func nextDayAcrossMonthBorderMovesMonth() {
+        let clock = Clock(date("2026-10-31T08:00:00Z"))
+        let (vm, _) = make(clock)
+        vm.nextDay()
+        #expect(vm.selectedDay.description == "2026-11-01")
+        #expect(vm.monthGrid.month == 11)
+    }
+
+    @Test func goToDayFromCalendarAndTodayBringMonthBack() {
+        let clock = Clock(date("2026-10-20T08:00:00Z"))
+        let (vm, _) = make(clock)
+        vm.showMonth(offset: 3)
+        vm.goToDay(AgendaDay(year: 2027, month: 1, day: 5, calendar: sthlm))
+        #expect(vm.selectedDay.description == "2027-01-05")
+        #expect(vm.monthGrid.year == 2027 && vm.monthGrid.month == 1)
+        vm.goToToday()
+        #expect(vm.monthGrid.year == 2026 && vm.monthGrid.month == 10)
+    }
+
+    @Test func monthResetsWithDayAfterTenMinutesHidden() {
+        let clock = Clock(date("2026-10-20T08:00:00Z"))
+        let (vm, _) = make(clock)
+        vm.panelWillShow()
+        vm.showMonth(offset: 2)
+        vm.panelDidHide()
+        clock.now += 11 * 60
+        vm.panelWillShow()
+        #expect(vm.monthGrid.month == 10)
+    }
+
     @Test func loadingStateHasNoSnapshot() {
         let clock = Clock(date("2026-10-20T08:00:00Z"))
         let (vm, _) = make(clock, scenario: .loading)

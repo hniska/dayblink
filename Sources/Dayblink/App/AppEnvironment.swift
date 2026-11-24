@@ -61,6 +61,7 @@ enum PreferenceKey {
     static let startupView = "startupView"
     static let lastTaskListID = "lastTaskListID"
     static let panelPositions = "panelPositions"
+    static let showMonthCalendar = "showMonthCalendar"
 }
 
 enum StartupView: String, CaseIterable, Identifiable {

@@ -10,6 +10,8 @@ final class AgendaViewModel {
 
     let repository: any AgendaRepository
     private(set) var selectedDay: AgendaDay
+    /// The month that the month calendar shows. The month arrows change it without a change of the selected day.
+    private(set) var monthGrid: MonthGrid
     private(set) var selection = SelectionModel()
     var inboxExpanded = false
     var isQuickAddActive = false
@@ -39,7 +41,9 @@ final class AgendaViewModel {
         self.calendar = calendar
         let now = clock()
         self.now = now
-        selectedDay = AgendaDay.today(calendar: calendar(), now: now)
+        let today = AgendaDay.today(calendar: calendar(), now: now)
+        selectedDay = today
+        monthGrid = MonthGrid(containing: today)
     }
 
     var today: AgendaDay { AgendaDay.today(calendar: calendar(), now: now) }
@@ -74,6 +78,7 @@ final class AgendaViewModel {
         let dayChanged = todayWhenHidden.map { $0 != today } ?? false
         if hiddenTooLong || dayChanged {
             selectedDay = today
+            monthGrid = MonthGrid(containing: today)
             selection.clear()
         }
         isQuickAddActive = false
@@ -97,6 +102,7 @@ final class AgendaViewModel {
 
     func goToDay(_ day: AgendaDay) {
         selectedDay = day
+        if !monthGrid.isInMonth(day) { monthGrid = MonthGrid(containing: day) }
         selection.clear()
         repository.ensureLoaded(for: day)
         syncSelection()
@@ -105,6 +111,11 @@ final class AgendaViewModel {
     func previousDay() { goToDay(selectedDay.previous()) }
     func nextDay() { goToDay(selectedDay.next()) }
     func goToToday() { goToDay(today) }
+
+    /// Month calendar arrows: shows another month, but keeps the selected day.
+    func showMonth(offset: Int) {
+        monthGrid = monthGrid.adding(months: offset)
+    }
 
     func moveSelection(down: Bool) {
         syncSelection()

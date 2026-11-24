@@ -4,6 +4,7 @@ import SwiftUI
 struct GeneralSection: View {
     @AppStorage(PreferenceKey.showMenuBarIcon) private var showMenuBarIcon = true
     @AppStorage(PreferenceKey.showUndatedTasks) private var showUndatedTasks = true
+    @AppStorage(PreferenceKey.showMonthCalendar) private var showMonthCalendar = true
     @AppStorage(PreferenceKey.startupView) private var startupView = StartupView.today
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var launchError: String?
@@ -28,6 +29,7 @@ struct GeneralSection: View {
             Picker("After 10 minutes hidden, show:", selection: $startupView) {
                 ForEach(StartupView.allCases) { Text($0.title).tag($0) }
             }
+            Toggle("Show month calendar", isOn: $showMonthCalendar)
             Toggle("Show undated tasks (Inbox)", isOn: $showUndatedTasks)
             LabeledContent("Agenda position:") {
                 Button("Reset") { PanelPositionStore.standard.reset() }

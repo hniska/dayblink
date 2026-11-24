@@ -14,6 +14,8 @@ struct DayHeader: View {
                 .font(.system(size: 15, weight: .semibold))
                 .lineLimit(1)
                 .accessibilityIdentifier("dayTitle")
+                // Clicks go through to WindowDragArea, so a drag on the title moves the panel.
+                .allowsHitTesting(false)
             Spacer()
             if !isToday {
                 Button("Today", action: today)
@@ -37,7 +39,7 @@ struct DayHeader: View {
     }
 }
 
-private struct HeaderButton: View {
+struct HeaderButton: View {
     let symbol: String
     let help: String
     let id: String
@@ -59,7 +61,7 @@ private struct HeaderButton: View {
 }
 
 /// Lets the user move the panel with a drag on this area.
-private struct WindowDragArea: NSViewRepresentable {
+struct WindowDragArea: NSViewRepresentable {
     func makeNSView(context: Context) -> NSView { DragView() }
     func updateNSView(_ nsView: NSView, context: Context) {}
 

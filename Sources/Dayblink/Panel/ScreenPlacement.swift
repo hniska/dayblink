@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Pure placement math for the agenda panel, kept free of AppKit so it can be unit tested.
 enum ScreenPlacement {
-    static let preferredSize = CGSize(width: 440, height: 600)
+    static let preferredSize = CGSize(width: 440, height: 800)
     static let margin: CGFloat = 16
     /// Distance of the panel top below the top of the visible frame, as a fraction of its height.
     static let topOffsetFraction: CGFloat = 0.2
