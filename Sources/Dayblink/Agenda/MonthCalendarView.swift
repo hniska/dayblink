@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// Month calendar at the top of the panel. A click on a day shows that day in the agenda.
@@ -62,8 +63,16 @@ struct MonthCalendarView: View {
         .accessibilityIdentifier("monthCalendar")
     }
 
-    /// Red for Saturday and Sunday, as in Swedish calendars. Softer than the red of today.
-    static let weekendColor = Color.red.opacity(0.75)
+    /// Red for Saturday and Sunday, as in Swedish calendars. Opaque and dark (light in dark mode),
+    /// so the numbers stay readable on the panel glass (see MonthCalendarColorTests).
+    static let weekendNSColor = NSColor(name: "weekendRed") { appearance in
+        if appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua {
+            NSColor(srgbRed: 1, green: 150 / 255, blue: 140 / 255, alpha: 1)
+        } else {
+            NSColor(srgbRed: 130 / 255, green: 0, blue: 10 / 255, alpha: 1)
+        }
+    }
+    static let weekendColor = Color(nsColor: weekendNSColor)
 
     /// Shaded week-number column, and a light band behind Saturday and Sunday.
     private var columnBands: some View {
