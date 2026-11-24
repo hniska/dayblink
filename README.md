@@ -91,6 +91,7 @@ You do not need a Google Cloud project. The release build of Dayblink has its ow
 | `⌘N` | Add a task to the selected day |
 | `⌘R` | Refresh now |
 | `⌘,` | Open Settings |
+| `⌘Q` | Quit Dayblink |
 | `Esc` | Close quick-add. Push again to close the panel. |
 
 ### Day and progress
@@ -101,7 +102,7 @@ You do not need a Google Cloud project. The release build of Dayblink has its ow
 
 ### Mouse
 
-Click the menu bar icon to open the panel ("Show Agenda"), open Settings, or quit Dayblink. A click outside the panel closes it.
+Click the menu bar icon to open the panel ("Show Agenda"), open Settings, restart Dayblink, or quit Dayblink. The gear button in the panel has the same menu: **Settings…**, **Refresh**, **Restart Dayblink** and **Quit Dayblink**. A click outside the panel closes it.
 
 ## Settings
 
@@ -111,7 +112,7 @@ Click the menu bar icon to open the panel ("Show Agenda"), open Settings, or qui
 | **Sources** | The calendars and task lists that Dayblink shows. The default is your primary calendar and all task lists. |
 | **Account** | Connect your Google account, or **Disconnect and Clear Cache** |
 
-If you hide the menu bar icon, use the keyboard shortcut and push `⌘,` in the panel to open Settings.
+If you hide the menu bar icon, use the keyboard shortcut to open the panel. Then use the gear button, or push `⌘,` (Settings) or `⌘Q` (Quit).
 
 ## Privacy and security
 

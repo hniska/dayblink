@@ -52,6 +52,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             environment.agenda.beginQuickAdd()
         case "r":
             environment.agenda.refresh()
+        case "q":
+            // The panel does not activate the app, so the app menu does not always get ⌘Q.
+            NSApp.terminate(nil)
         default:
             return false
         }

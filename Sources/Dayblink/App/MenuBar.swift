@@ -8,6 +8,7 @@ struct MenuBarMenu: View {
         Button("Settings…") { appDelegate.openSettings() }
             .keyboardShortcut(",")
         Divider()
+        Button("Restart Dayblink") { AppRelauncher.relaunch() }
         Button("Quit Dayblink") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }

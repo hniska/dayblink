@@ -7,6 +7,9 @@ struct DayHeader: View {
     let next: () -> Void
     let today: () -> Void
     let settings: () -> Void
+    let refresh: () -> Void
+    let restart: () -> Void
+    let quit: () -> Void
 
     var body: some View {
         HStack(spacing: 6) {
@@ -25,7 +28,7 @@ struct DayHeader: View {
             }
             HeaderButton(symbol: "chevron.left", help: "Previous day (←)", id: "previousDay", action: previous)
             HeaderButton(symbol: "chevron.right", help: "Next day (→)", id: "nextDay", action: next)
-            HeaderButton(symbol: "gearshape", help: "Settings (⌘,)", id: "settingsButton", action: settings)
+            AppMenuButton(settings: settings, refresh: refresh, restart: restart, quit: quit)
         }
         .padding(.horizontal, 14)
         .padding(.top, 12)
@@ -57,6 +60,35 @@ struct HeaderButton: View {
         .help(help)
         .accessibilityLabel(help)
         .accessibilityIdentifier(id)
+    }
+}
+
+/// Gear menu: Settings, Refresh, Restart and Quit. Works also when the menu bar icon is hidden.
+private struct AppMenuButton: View {
+    let settings: () -> Void
+    let refresh: () -> Void
+    let restart: () -> Void
+    let quit: () -> Void
+
+    var body: some View {
+        Menu {
+            Button("Settings…", action: settings).keyboardShortcut(",")
+            Button("Refresh", action: refresh).keyboardShortcut("r")
+            Divider()
+            Button("Restart Dayblink", action: restart)
+            Button("Quit Dayblink", action: quit).keyboardShortcut("q")
+        } label: {
+            Image(systemName: "gearshape")
+                .font(.system(size: 12, weight: .medium))
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .frame(width: 22, height: 22)
+        .foregroundStyle(.secondary)
+        .help("Settings, restart and quit")
+        .accessibilityLabel("Dayblink menu")
+        .accessibilityIdentifier("settingsButton")
     }
 }
 

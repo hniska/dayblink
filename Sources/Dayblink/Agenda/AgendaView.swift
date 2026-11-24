@@ -25,7 +25,10 @@ struct AgendaView: View {
                     previous: model.previousDay,
                     next: model.nextDay,
                     today: model.goToToday,
-                    settings: openSettings
+                    settings: openSettings,
+                    refresh: model.refresh,
+                    restart: { AppRelauncher.relaunch() },
+                    quit: { NSApp.terminate(nil) }
                 )
                 banner
                 Divider().opacity(0.5)

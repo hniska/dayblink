@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 
 @MainActor
@@ -171,6 +172,59 @@ final class AgendaPanelUITests: XCTestCase {
         launch(["-showMonthCalendar", "NO"])
         XCTAssertTrue(element("section.schedule").exists)
         XCTAssertFalse(element("monthCalendar").exists)
+    }
+
+    // MARK: - Quit and restart
+
+    private func waitUntilNotRunning(_ app: XCUIApplication, timeout: TimeInterval = 5) {
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: timeout), "Dayblink did not quit")
+    }
+
+    func testCommandQQuits() {
+        launch()
+        key(.init("q"), .command)
+        waitUntilNotRunning(app)
+    }
+
+    func testGearMenuQuits() {
+        launch()
+        let gear = element("settingsButton")
+        gear.click()
+        // The menu bar icon menu has the same items: look only in the gear menu.
+        let quit = gear.menuItems["Quit Dayblink"]
+        XCTAssertTrue(quit.waitForExistence(timeout: 2))
+        XCTAssertTrue(gear.menuItems["Settings…"].exists)
+        XCTAssertTrue(gear.menuItems["Refresh"].exists)
+        XCTAssertTrue(gear.menuItems["Restart Dayblink"].exists)
+        quit.click()
+        waitUntilNotRunning(app)
+    }
+
+    func testGearMenuRestarts() throws {
+        launch()
+        let bundleID = "se.niska.dayblink"
+        let before = Set(NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).map(\.processIdentifier))
+        let gear = element("settingsButton")
+        gear.click()
+        let restart = gear.menuItems["Restart Dayblink"]
+        XCTAssertTrue(restart.waitForExistence(timeout: 2))
+        restart.click()
+        waitUntilNotRunning(app)
+
+        // A new process starts after the old one has quit.
+        var started: NSRunningApplication?
+        let deadline = Date().addingTimeInterval(10)
+        while started == nil, Date() < deadline {
+            started = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
+                .first { !before.contains($0.processIdentifier) }
+            if started == nil { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        }
+        let relaunched = try XCTUnwrap(started, "Dayblink did not start again")
+        defer { relaunched.forceTerminate() }
+
+        // The new process keeps the launch arguments, so it shows the mock agenda again.
+        let again = XCUIApplication(bundleIdentifier: bundleID)
+        XCTAssertTrue(again.dialogs["agendaPanel"].waitForExistence(timeout: 10), "Panel did not open after restart")
     }
 
     func testDarkMode() {
