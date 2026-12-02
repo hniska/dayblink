@@ -77,6 +77,48 @@ struct TaskActionsTests {
         #expect(!repo.tasks.contains { $0.title == "X" })
     }
 
+    /// Regression (2026-12-02): Google answered "complete task" with HTTP 500 backendError once.
+    /// A status PATCH is idempotent, so Dayblink sends it again before it gives up.
+    @Test func completeRetriesAfterGoogleServerError() async throws {
+        let google = FakeGoogle()
+        let repo = try await signedInRepo(google: google)
+        let failures = Counter(1)
+        google.override = { $0.httpMethod == "PATCH" && failures.take() ? (500, [:], Data()) : nil }
+        try await repo.setCompleted(true, taskID: "open-today")
+        #expect(google.requests.filter { $0.httpMethod == "PATCH" }.count == 2)
+        #expect(repo.tasks.first { $0.id == "open-today" }?.isCompleted == true)
+    }
+
+    @Test func completeStopsRetryingAfterThreeAttempts() async throws {
+        let google = FakeGoogle()
+        let repo = try await signedInRepo(google: google)
+        google.override = { $0.httpMethod == "PATCH" ? (500, [:], Data()) : nil }
+        await #expect(throws: RepositoryError.self) { try await repo.setCompleted(true, taskID: "open-today") }
+        #expect(google.requests.filter { $0.httpMethod == "PATCH" }.count == 3)
+    }
+
+    @Test func completeDoesNotRetryClientErrors() async throws {
+        let google = FakeGoogle()
+        let repo = try await signedInRepo(google: google)
+        google.override = { $0.httpMethod == "PATCH" ? (400, [:], Data()) : nil }
+        await #expect(throws: RepositoryError.self) { try await repo.setCompleted(true, taskID: "open-today") }
+        #expect(google.requests.filter { $0.httpMethod == "PATCH" }.count == 1)
+    }
+
+    /// A POST is not idempotent: a retry after a 500 can make a duplicate task.
+    @Test func insertIsNotRetried() async throws {
+        let google = FakeGoogle()
+        let repo = try await signedInRepo(google: google)
+        google.override = { $0.httpMethod == "POST" ? (500, [:], Data()) : nil }
+        await #expect(throws: RepositoryError.self) { try await repo.addTask(title: "X", listID: "LIST_A", due: nil) }
+        #expect(google.requests.filter { $0.httpMethod == "POST" }.count == 1)
+    }
+
+    @Test func serverErrorMessageSaysTryAgain() {
+        let message = GoogleError.server(status: 500).localizedDescription
+        #expect(message == "Google had a temporary problem (HTTP 500). Try again.")
+    }
+
     @Test func offlineSendsNoRequest() async throws {
         let google = FakeGoogle()
         let repo = try await signedInRepo(google: google, online: false)
@@ -86,5 +128,20 @@ struct TaskActionsTests {
         await #expect(throws: RepositoryError.self) { try await repo.addTask(title: "X", listID: "LIST_A", due: nil) }
         #expect(google.requests.isEmpty)
         #expect(repo.tasks.first?.isCompleted == false)
+    }
+}
+
+/// Thread-safe countdown for transport overrides.
+final class Counter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var remaining: Int
+    init(_ n: Int) { remaining = n }
+    /// Returns true and counts down while the count is above zero.
+    func take() -> Bool {
+        lock.withLock {
+            guard remaining > 0 else { return false }
+            remaining -= 1
+            return true
+        }
     }
 }

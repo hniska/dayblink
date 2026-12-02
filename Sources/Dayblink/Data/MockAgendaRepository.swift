@@ -67,7 +67,7 @@ final class MockAgendaRepository: AgendaRepository {
         let synced = now().addingTimeInterval(-120)
         switch scenario {
         case .offline: syncStatus = .offline(lastSuccess: synced)
-        case .error: syncStatus = .failed(message: "Could not reach Google (HTTP 503)", lastSuccess: synced)
+        case .error: syncStatus = .failed(message: "Google had a temporary problem (HTTP 503). Try again.", lastSuccess: synced)
         default: syncStatus = .idle(lastSuccess: synced)
         }
     }
@@ -82,7 +82,7 @@ final class MockAgendaRepository: AgendaRepository {
         syncStatus = .syncing(lastSuccess: last)
         try? await Task.sleep(for: .milliseconds(300))
         syncStatus = scenario == .error
-            ? .failed(message: "Could not reach Google (HTTP 503)", lastSuccess: last)
+            ? .failed(message: "Google had a temporary problem (HTTP 503). Try again.", lastSuccess: last)
             : .idle(lastSuccess: now())
     }
 

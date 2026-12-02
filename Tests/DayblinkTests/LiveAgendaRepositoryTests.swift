@@ -16,7 +16,7 @@ struct LiveAgendaRepositoryTests {
         let auth = GoogleAuthService(config: AuthFixtures.config, store: authStore)
         let client = GoogleAPIClient(auth: auth, transport: google)
         let calendarService = CalendarService(client: client)
-        let tasksService = TasksService(client: client)
+        let tasksService = TasksService(client: client, writeRetryDelays: [.zero, .zero])
         let cal = calendar("Europe/Stockholm")
         let coordinator = SyncCoordinator(
             calendarService: calendarService, tasksService: tasksService, store: store,

@@ -3,6 +3,8 @@ import Foundation
 struct TasksService: Sendable {
     static let base = "https://tasks.googleapis.com/tasks/v1"
     let client: GoogleAPIClient
+    /// Waits before each new attempt of an idempotent write after a Google server error (HTTP 5xx).
+    var writeRetryDelays: [Duration] = [.seconds(1), .seconds(3)]
 
     func taskLists() async throws -> [TaskListSource] {
         let lists = try await client.allPages(TaskListsPage.self) { token in
@@ -75,13 +77,27 @@ struct TasksService: Sendable {
     }
 
     // MARK: - Writes (list, insert and patch only; Dayblink never deletes tasks)
+    // Only the PATCH is retried. A POST is not idempotent: a retry can make a duplicate task.
 
     func setCompleted(_ completed: Bool, taskID: String, listID: String) async throws -> AgendaTask {
         let body = TaskStatusPatch(status: completed ? AgendaTask.Status.completed.rawValue : AgendaTask.Status.needsAction.rawValue)
         let url = GoogleURL.make(Self.base + "/lists", [listID, "tasks", taskID])
-        let dto: TaskDTO = try await client.send("PATCH", url, body: body)
+        // The PATCH sets an absolute status, so it is safe to send again.
+        let dto: TaskDTO = try await retryingServerErrors { try await client.send("PATCH", url, body: body) }
         guard let task = Self.map(dto, listID: listID) else { throw GoogleError.decoding("deleted task") }
         return task
+    }
+
+    /// Google sometimes answers with HTTP 500 backendError for one request. Use only for idempotent writes.
+    private func retryingServerErrors<T>(_ operation: () async throws -> T) async throws -> T {
+        for delay in writeRetryDelays {
+            do {
+                return try await operation()
+            } catch GoogleError.server {
+                try await Task.sleep(for: delay)
+            }
+        }
+        return try await operation()
     }
 
     func insert(title: String, listID: String, due: DateComponents?) async throws -> AgendaTask {

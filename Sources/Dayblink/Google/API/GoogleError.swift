@@ -13,7 +13,7 @@ enum GoogleError: LocalizedError, Equatable {
         switch self {
         case .unauthorized: "Google rejected the sign-in. Reconnect Google."
         case .rateLimited: "Google is busy (rate limit). Dayblink tries again soon."
-        case let .server(status): "Could not reach Google (HTTP \(status))."
+        case let .server(status): "Google had a temporary problem (HTTP \(status)). Try again."
         case let .http(status): "Google returned an error (HTTP \(status))."
         case .offline: "Offline."
         case .decoding: "Google sent data that Dayblink cannot read."
