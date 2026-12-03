@@ -11,6 +11,8 @@ Dayblink is a keyboard-first daily planner for macOS 14 and later. Push `⌥⌘D
 
 ## Why Dayblink
 
+I missed the old Fantastical: a small calendar in the menu bar that showed my day immediately. So I built Dayblink. It brings back that idea for Google Calendar and Google Tasks, and you control it with the keyboard.
+
 - **Fast:** One shortcut opens the panel on the screen that has the mouse pointer. The panel shows cached data immediately, also when you are offline.
 - **Keyboard-first:** Use the arrow keys to move, `Space` to complete a task, and `⌘N` to add a task. You do not have to use the mouse.
 - **No interruption:** The panel does not take the focus from your current app.
