@@ -121,7 +121,7 @@ let googleScopes = [
 
 The `tasks` scope also allows deletion. Dayblink must use only list, insert and patch (complete). Do not add a delete call.
 
-Google Cloud setup (manual — the **maintainer** does these steps one time; users only click Connect. For the release, publish the app as External and get sensitive-scope verification, see README "Publish the Google OAuth app"):
+Google Cloud setup (manual — each user does these steps one time, because Dayblink has no shared client. The current steps are in docs/setup.md):
 1. Create a Google Cloud project named "Dayblink", in the Workspace organization.
 2. Enable "Google Calendar API" and "Google Tasks API".
 3. Configure the OAuth consent screen (Google Auth Platform). Set Audience to **Internal** if you can. Add the scopes above. A Workspace administrator can have to approve the app.
