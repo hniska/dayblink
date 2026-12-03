@@ -51,7 +51,7 @@ final class FakeGoogle: HTTPTransport, @unchecked Sendable {
             return ok(q["pageToken"] == "CAL_PAGE_2" ? "calendarList-page2" : "calendarList-page1")
         }
         if path.contains("/calendar/v3/calendars/") && path.hasSuffix("/events") {
-            guard path.contains("/calendars/me@niska.se/") else { return (200, [:], empty) }
+            guard path.contains("/calendars/me@example.com/") else { return (200, [:], empty) }
             return ok(q["pageToken"] == "EV_PAGE_2" ? "events-page2" : "events-page1")
         }
         if path.hasSuffix("/users/@me/lists") {

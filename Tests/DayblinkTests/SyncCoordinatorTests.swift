@@ -41,7 +41,7 @@ struct SyncCoordinatorTests {
         #expect(data.calendars.count == 3)
         #expect(data.taskLists.count == 2)
         // Only the primary calendar is selected at first sign-in.
-        #expect(Set(data.events.map(\.calendarId)) == ["me@niska.se"])
+        #expect(Set(data.events.map(\.calendarId)) == ["me@example.com"])
         #expect(data.events.count == 5)
         #expect(Set(data.tasks.map(\.id)) == ["open-today", "open-undated", "open-ancient", "done-recent"])
         #expect(google.requests(pathContaining: "/events").count == 2) // one calendar, two pages

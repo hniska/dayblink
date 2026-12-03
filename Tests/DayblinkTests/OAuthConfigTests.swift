@@ -42,8 +42,8 @@ struct OAuthConfigTests {
     }
 
     @Test func emailFromIDToken() {
-        let token = AuthFixtures.idToken(email: "a@niska.se")
-        #expect(GoogleAuthService.email(fromIDToken: token) == "a@niska.se")
+        let token = AuthFixtures.idToken(email: "a@example.com")
+        #expect(GoogleAuthService.email(fromIDToken: token) == "a@example.com")
         #expect(GoogleAuthService.email(fromIDToken: "bad") == nil)
     }
 }
@@ -97,7 +97,7 @@ enum AuthFixtures {
             "refresh_token": refreshToken as NSString,
             "token_type": "Bearer" as NSString,
             "scope": scope as NSString,
-            "id_token": idToken(email: "you@niska.se") as NSString,
+            "id_token": idToken(email: "you@example.com") as NSString,
         ])
         return OIDAuthState(authorizationResponse: authResponse, tokenResponse: tokenResponse, registrationResponse: nil)
     }

@@ -7,12 +7,12 @@ struct GoogleServicesTests {
     var client: GoogleAPIClient { GoogleAPIClient(auth: FakeAuth(tokens: ["t"]), transport: google) }
     let sthlm = calendar("Europe/Stockholm")
     var day: AgendaDay { AgendaDay(year: 2026, month: 10, day: 20, calendar: sthlm) }
-    let primary = CalendarSource(id: "me@niska.se", name: "Me", color: "#9fc6e7", isPrimary: true, isSelected: true)
+    let primary = CalendarSource(id: "me@example.com", name: "Me", color: "#9fc6e7", isPrimary: true, isSelected: true)
 
     @Test func calendarListPaging() async throws {
         let calendars = try await CalendarService(client: client).calendars()
-        #expect(calendars.map(\.id) == ["me@niska.se", "team@group.calendar.google.com", "en.swedish#holiday@group.v.calendar.google.com"])
-        #expect(calendars.map(\.name) == ["me@niska.se", "Team (shared)", "Holidays in Sweden"])
+        #expect(calendars.map(\.id) == ["me@example.com", "team@group.calendar.google.com", "en.swedish#holiday@group.v.calendar.google.com"])
+        #expect(calendars.map(\.name) == ["me@example.com", "Team (shared)", "Holidays in Sweden"])
         #expect(calendars.map(\.isSelected) == [true, false, false])
         #expect(google.requests(pathContaining: "calendarList").count == 2)
     }

@@ -29,7 +29,7 @@ final class GoogleAuthServiceTests {
     @Test func storedStateMeansSignedInAfterRestart() async throws {
         StubURLProtocol.reset { _ in .init(status: 500) }
         let service = try makeService()
-        #expect(await service.state == .signedIn(email: "you@niska.se"))
+        #expect(await service.state == .signedIn(email: "you@example.com"))
         #expect(try await service.validAccessToken() == "old-access")
         #expect(tokenRequests.isEmpty)
     }
@@ -107,7 +107,7 @@ final class GoogleAuthServiceTests {
         let (repo, _) = try LiveAgendaRepositoryTests.make(
             google: FakeGoogle(), store: localStore, authStore: store, now: Date()
         )
-        #expect(repo.account == .signedIn(email: "you@niska.se"))
+        #expect(repo.account == .signedIn(email: "you@example.com"))
         await repo.refresh()
         #expect(repo.account == .signedOut(.expired))
         #expect(store.data == nil)

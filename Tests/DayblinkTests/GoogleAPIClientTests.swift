@@ -8,7 +8,7 @@ actor FakeAuth: GoogleAuthProviding {
 
     init(tokens: [String]) { self.tokens = tokens }
 
-    var state: AccountStatus { .signedIn(email: "you@niska.se") }
+    var state: AccountStatus { .signedIn(email: "you@example.com") }
     func signIn() async throws {}
     func signOut() async throws {}
 

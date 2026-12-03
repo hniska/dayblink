@@ -4,12 +4,12 @@ import Testing
 
 struct APILogTests {
     @Test func endpointHidesIDsAndQueryValues() {
-        let url = GoogleURL.make(CalendarService.base + "/calendars", ["me@niska.se", "events"], query: [
+        let url = GoogleURL.make(CalendarService.base + "/calendars", ["me@example.com", "events"], query: [
             "timeMin": "2026-10-17T00:00:00+02:00", "pageToken": "SECRET_PAGE",
         ])
         let text = APILog.endpoint(url)
         #expect(text == "www.googleapis.com/calendar/v3/calendars/*/events?pageToken,timeMin")
-        #expect(!text.contains("niska"))
+        #expect(!text.contains("example.com"))
         #expect(!text.contains("SECRET_PAGE"))
     }
 
