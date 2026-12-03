@@ -1,14 +1,40 @@
 # Dayblink
 
-Dayblink is a keyboard-first daily planner for macOS 14 and later. It shows the events of the day from Google Calendar and the tasks from Google Tasks in one small panel.
+**The events and tasks of your day, one keystroke away on your Mac.**
 
-Push `⌥⌘D` in any app. The panel opens on the screen that has the mouse pointer. Read your agenda, complete or add tasks, then push `Esc`. The app that you used before gets the focus again.
+<p align="center">
+  <img src="docs/images/agenda.png" width="400" alt="The Dayblink panel: a month calendar with week numbers, the events of the day, the tasks of the day, and overdue tasks">
+  <img src="docs/images/quick-add.png" width="400" alt="The Dayblink panel with the quick-add field open at the bottom">
+</p>
 
-Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of your Google data. A personal Google account (Gmail) and a Google Workspace account both work. There is no Dayblink server: the app connects directly to Google.
+Dayblink is a keyboard-first daily planner for macOS 14 and later. Push `⌥⌘D` in any app. A small panel opens with the events of the day from Google Calendar and the tasks from Google Tasks. Read your agenda, complete or add tasks, then push `Esc`. The app that you used before gets the focus again.
 
-There are no binary downloads. You build Dayblink from source with Xcode, and you use your own Google OAuth client. The steps are in [Connect your Google account](#connect-your-google-account).
+## Why Dayblink
 
-## Contents
+- **Fast:** One shortcut opens the panel on the screen that has the mouse pointer. The panel shows cached data immediately, also when you are offline.
+- **Keyboard-first:** Use the arrow keys to move, `Space` to complete a task, and `⌘N` to add a task. You do not have to use the mouse.
+- **No interruption:** The panel does not take the focus from your current app.
+- **Private:** There is no Dayblink server. The app connects directly to Google and keeps your tokens in the macOS Keychain. Calendar access is read-only.
+- **Your account:** A personal Google account (Gmail) and a Google Workspace account both work.
+
+Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of your Google data.
+
+## Get started
+
+There are no binary downloads. You build Dayblink from source. You must have macOS 14 or later, Xcode 26 or later, and [mise](https://mise.jdx.dev).
+
+```sh
+git clone https://github.com/hniska/dayblink.git
+cd dayblink
+mise install && mise run gen && mise run build
+```
+
+Then do one of these:
+
+- To try Dayblink with example data, see [Quick start with mock data](#quick-start-with-mock-data). You do not need a Google account.
+- To see your own events and tasks, make your own Google OAuth client one time. See [Connect your Google account](#connect-your-google-account).
+
+## Documentation
 
 - [Features](#features)
 - [Requirements](#requirements)
@@ -21,6 +47,8 @@ There are no binary downloads. You build Dayblink from source with Xcode, and yo
 - [Signed build (optional)](#signed-build-optional)
 - [Troubleshooting](#troubleshooting)
 - [License](#license)
+
+Design documents: [plan.md](plan.md) (product requirements and technical design), [IMPLEMENTATION.md](IMPLEMENTATION.md) (the build plan) and [docs/focus-spike.md](docs/focus-spike.md) (how the panel gets keyboard input without activating the app).
 
 ## Features
 
@@ -109,7 +137,13 @@ Dayblink does not include a Google OAuth client. You make your own client in Goo
 
 ### 4. Sign in
 
-1. Start Dayblink. Open **Settings › Account**.
+1. Start Dayblink:
+
+   ```sh
+   open build/DerivedData/Build/Products/Debug/Dayblink.app
+   ```
+
+   Dayblink has no Dock icon. Use the menu bar icon or push `⌥⌘D`, then open **Settings › Account**.
 2. Click **Connect Google Account**. Your default browser opens.
 3. Sign in and give access.
 
@@ -153,9 +187,9 @@ Click the menu bar icon to open the panel ("Show Agenda"), open Settings, restar
 
 | Tab | Settings |
 |---|---|
-| **General** | Keyboard shortcut, launch at login, menu bar icon, the startup view, show the month calendar, show tasks with no date |
-| **Sources** | The calendars and task lists that Dayblink shows. The default is your primary calendar and all task lists. |
 | **Account** | Connect your Google account, or **Disconnect and Clear Cache** |
+| **Calendars & Lists** | The calendars and task lists that Dayblink shows. The default is your primary calendar and all task lists. |
+| **General** | Keyboard shortcut, launch at login, menu bar icon, the startup view, show the month calendar, show tasks with no date |
 
 If you hide the menu bar icon, use the keyboard shortcut to open the panel. Then use the gear button, or push `⌘,` (Settings) or `⌘Q` (Quit).
 
