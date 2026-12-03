@@ -2,7 +2,7 @@
 
 ## Context
 
-`plan.md` is a product and design document for a keyboard-first macOS daily planner ("Today for Mac"). It shows today's Google Calendar events and Google Tasks in a floating popup that opens with `⌥⌘D`. The folder `/Users/hniska/code/dayblink` has only `plan.md`. There is no code and no VCS.
+`plan.md` is a product and design document for a keyboard-first macOS daily planner ("Today for Mac"). It shows today's Google Calendar events and Google Tasks in a floating popup that opens with `⌥⌘D`. The project folder had only `plan.md`. There was no code and no VCS.
 
 This plan changes the document into concrete build steps: project layout, files, types, API details, tests, and a check for each milestone. The order is the "build priority" from plan.md: Shortcut → Panel → Mock UI → OAuth → Calendar → Tasks → Cache → Task actions → Polish.
 
@@ -23,7 +23,7 @@ Files:
   - Target `DayblinkTests` (unit, Swift Testing).
   - Target `DayblinkUITests` (XCUITest).
   - SwiftPM packages: `sindresorhus/KeyboardShortcuts` pinned `exact: 3.1.0` and `openid/AppAuth-iOS` (product `AppAuth`) pinned `exact: 2.1.0`. AppAuth 3.0.0 exists, but its main change is Xcode 27 support; we use Xcode 26.6. Update the pins only on purpose. Do not add other packages. Use `SMAppService` for launch at login.
-  - `Config/Base.xcconfig` includes `Config/Secrets.xcconfig` (optional, ignored). It supplies `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `Info.plist`. Release builds do not use it: `scripts/release.sh` gives the maintainer's client values on the `xcodebuild` command line, and `scripts/check-google-client.sh` makes sure that they are in the built app. Users do not create a Google Cloud project.
+  - `Config/Base.xcconfig` includes `Config/Secrets.xcconfig` (optional, ignored). It supplies `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to `Info.plist`. Release builds do not use it: `scripts/release.sh` gives the client values on the `xcodebuild` command line, and `scripts/check-google-client.sh` makes sure that they are in the built app. Dayblink publishes no binary releases: each user builds from source with their own Google OAuth client (see README).
   - `Config/Secrets.example.xcconfig` — committed template.
 
 Source layout (one folder for each module in plan.md §4):

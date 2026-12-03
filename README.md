@@ -6,6 +6,8 @@ Push `⌥⌘D` in any app. The panel opens on the screen that has the mouse poin
 
 Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of your Google data. A personal Google account (Gmail) and a Google Workspace account both work. There is no Dayblink server: the app connects directly to Google.
 
+There are no binary downloads. You build Dayblink from source with Xcode, and you use your own Google OAuth client. The steps are in [Connect your Google account](#connect-your-google-account).
+
 ## Contents
 
 - [Features](#features)
@@ -16,8 +18,9 @@ Dayblink does not replace Google Calendar or Google Tasks. It is a fast view of 
 - [Settings](#settings)
 - [Privacy and security](#privacy-and-security)
 - [Development](#development)
-- [Release](#release)
+- [Signed build (optional)](#signed-build-optional)
 - [Troubleshooting](#troubleshooting)
+- [License](#license)
 
 ## Features
 
@@ -66,15 +69,57 @@ Launch arguments:
 
 ## Connect your Google account
 
-You do not need a Google Cloud project. The release build of Dayblink has its own Google OAuth client.
+Dayblink does not include a Google OAuth client. You make your own client in Google Cloud one time. This is free. Your client is used only by you, so Google does not have to verify it.
+
+### 1. Make a Google Cloud project
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project with the name "Dayblink". You must have permission to create projects.
+2. Enable the **Google Calendar API** and the **Google Tasks API**.
+
+### 2. Configure the consent screen (Google Auth Platform)
+
+1. Set **Audience**:
+   - **External**: for a personal Google account (Gmail). Also possible for Google Workspace.
+   - **Internal**: only in a Google Workspace organization. Then only accounts of that organization can sign in. You do not have to do step 3 below.
+2. Add these scopes:
+   - `openid`
+   - `email`
+   - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
+   - `https://www.googleapis.com/auth/calendar.events.readonly`
+   - `https://www.googleapis.com/auth/tasks`
+3. If the Audience is **External**, click **Publish app**. The status changes from **Testing** to **In production**. You do not have to send the app to Google for verification.
+
+**Caution:** If you keep the app in **Testing**, you must add your Google account under **Test users**. Also, Google stops the refresh token after 7 days, and then you must sign in again each week.
+
+### 3. Make an OAuth client
+
+1. Create an OAuth client of type **Desktop app**.
+2. Copy the example file and write your client ID and client secret in it:
+
+   ```sh
+   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
+   ```
+
+   **Caution:** Do not commit `Config/Secrets.xcconfig`. The file is in `.gitignore`.
+3. Make the project again and build:
+
+   ```sh
+   mise run gen && mise run build
+   ```
+
+### 4. Sign in
 
 1. Start Dayblink. Open **Settings › Account**.
-2. Click **Connect Google Account**. You can use a personal Google account (Gmail) or a Google Workspace account. Your default browser opens.
+2. Click **Connect Google Account**. Your default browser opens.
 3. Sign in and give access.
 
-**Note:** Google must verify Dayblink before it is a "verified app". Until then, Google shows the screen "Google hasn't verified this app". To continue, click **Advanced**, then **Go to Dayblink**.
+**Note:** Google shows the screen "Google hasn't verified this app". This is expected, because the app is your own and Google did not verify it. Click **Advanced**, then **Go to Dayblink (unsafe)**. (Google uses the app name from your consent screen.)
 
-**Note (only Google Workspace accounts):** Your administrator can block apps that are not verified. If Google shows "Access blocked", ask your administrator to trust the Dayblink client ID in **Admin console › Security › Access and data control › API controls**.
+**Note (only Google Workspace accounts with an External app):** Your administrator can block apps that are not verified. If Google shows "Access blocked", use an **Internal** app, or ask your administrator to trust your client ID in **Admin console › Security › Access and data control › API controls**.
+
+### Why the client secret is in the app
+
+Google gives a "client secret" to Desktop app clients, but a desktop app cannot keep a secret. Google knows this. The security of the sign-in comes from PKCE (S256) and a loopback redirect to `127.0.0.1`, not from the secret.
 
 ## Use Dayblink
 
@@ -171,42 +216,6 @@ scripts/            release.sh, check-google-client.sh (and its tests)
 - When the app runs as the test host, it uses mock data. The tests do not touch your Keychain or your cache.
 - The UI tests open the real panel. **The screen must be unlocked** while they run. If the screen is locked, the tests fail with "Panel did not open".
 
-### Use your own OAuth client
-
-Do these steps only if you build Dayblink from source. A build from source has no Google client ID. You must have permission to create projects in Google Cloud.
-
-1. In the [Google Cloud console](https://console.cloud.google.com), create a project with the name "Dayblink".
-2. Enable the **Google Calendar API** and the **Google Tasks API**.
-3. Configure the OAuth consent screen (Google Auth Platform):
-   - Set **Audience**. **Internal** is possible only in a Google Workspace organization, and then only accounts of that organization can sign in. For a personal Google account (Gmail), you must use **External**.
-   - Add these scopes:
-     - `openid`
-     - `email`
-     - `https://www.googleapis.com/auth/calendar.calendarlist.readonly`
-     - `https://www.googleapis.com/auth/calendar.events.readonly`
-     - `https://www.googleapis.com/auth/tasks`
-4. Create an OAuth client of type **Desktop app**.
-5. Copy the example file and write your client ID and client secret in it:
-
-   ```sh
-   cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig
-   ```
-
-   **Caution:** Do not commit `Config/Secrets.xcconfig`. The file is in `.gitignore`.
-6. Make the project again and build:
-
-   ```sh
-   mise run gen && mise run build
-   ```
-
-7. Start Dayblink. Open **Settings › Account** and click **Connect Google Account**. Your default browser opens. Sign in and give access.
-
-**Caution:** If the Audience is **External** and the app is in **Testing** mode, Google stops the refresh token after 7 days. Then you must sign in again each week. Use **Internal**, or publish the app.
-
-#### Why the client secret is in the app
-
-Google gives a "client secret" to Desktop app clients, but a desktop app cannot keep a secret. Google knows this. The security of the sign-in comes from PKCE (S256) and a loopback redirect to `127.0.0.1`, not from the secret.
-
 ### Signing for development
 
 Debug builds use ad-hoc signing. The Hardened Runtime is on only in Release builds, because the test bundle cannot load into a hardened app that is signed ad hoc.
@@ -223,9 +232,11 @@ This repository uses [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`).
 - `IMPLEMENTATION.md`: the build plan in milestones.
 - `docs/focus-spike.md`: how the panel gets keyboard input without activating the app.
 
-## Release
+## Signed build (optional)
 
-`scripts/release.sh` builds a Release archive, signs it with Developer ID, sends it to Apple for notarization, staples the ticket, and makes `build/release/Dayblink.zip`.
+The project does not publish binary releases. A build that other people can open without a warning must be signed with a Developer ID and notarized by Apple, and that needs a paid Apple Developer account.
+
+If you have such an account, `scripts/release.sh` makes a signed and notarized build for your own use. It builds a Release archive, signs it with Developer ID, sends it to Apple for notarization, staples the ticket, and makes `build/release/Dayblink.zip`.
 
 1. Create a notarytool profile one time:
 
@@ -241,35 +252,21 @@ This repository uses [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`).
    scripts/release.sh
    ```
 
-You must have a "Developer ID Application" certificate in your Keychain. The script puts the Google client values into the release build. These values override `Config/Secrets.xcconfig`. If the built app has no client ID, or has the example value, the script stops before notarization.
-
-### Publish the Google OAuth app (maintainer, one time)
-
-All users of a release sign in with the same OAuth client. Only the maintainer creates the Google Cloud project. Do the steps in [Use your own OAuth client](#use-your-own-oauth-client), then:
-
-1. Set **Audience** to **External**.
-2. Click **Publish app** to move the app from **Testing** to **In production**. In Testing mode, Google stops the refresh tokens after 7 days.
-3. Brand verification. You must have:
-   - A home page on a domain that you own. The page must describe Dayblink.
-   - A privacy policy. Link to it from the home page and from the OAuth consent screen.
-   - The domain verified in [Google Search Console](https://search.google.com/search-console).
-4. Sensitive scope verification. The Calendar and Tasks scopes are "sensitive" (not "restricted"), so a security assessment is not necessary. You must give:
-   - A video that shows the full sign-in and the consent screen with all scopes.
-   - A reason for each scope. Tell why a narrower scope is not sufficient.
-
-**Caution:** Until Google verifies the app, users see a warning screen, and the project can have a maximum of 100 users. This limit applies to the full life of the project. You cannot reset it.
-
-Do not use the release client for development. Use a different client in `Config/Secrets.xcconfig`, so that development sign-ins do not count against the limit.
+You must have a "Developer ID Application" certificate in your Keychain. The script puts the Google client values into the build. These values override `Config/Secrets.xcconfig`. If the built app has no client ID, or has the example value, the script stops before notarization.
 
 ## Troubleshooting
 
 | Problem | Cause and solution |
 |---|---|
 | The shortcut does nothing. | A different app uses the same shortcut. Set a different shortcut in **Settings › General**. |
-| "This build has no Google client ID." | You built from source and `Config/Secrets.xcconfig` is missing or empty. Do the steps in [Use your own OAuth client](#use-your-own-oauth-client), then run `mise run gen && mise run build`. |
-| "Google hasn't verified this app". | Google did not verify Dayblink yet. Click **Advanced › Go to Dayblink**. See [Connect your Google account](#connect-your-google-account). |
-| "Access blocked" at sign-in. | Your Workspace administrator blocks apps that are not verified. Ask the administrator to trust the Dayblink client ID. |
-| Dayblink asks you to sign in again each week. | Your own OAuth app is External and in Testing mode. See the caution in [Use your own OAuth client](#use-your-own-oauth-client). |
+| "This build has no Google client ID." | You built from source and `Config/Secrets.xcconfig` is missing or empty. Do the steps in [Connect your Google account](#connect-your-google-account), then run `mise run gen && mise run build`. |
+| "Google hasn't verified this app". | This is expected for your own OAuth app. Click **Advanced › Go to Dayblink (unsafe)**. See [4. Sign in](#4-sign-in). |
+| "Access blocked" at sign-in. | Your OAuth app is in Testing and your account is not a test user, or your Workspace administrator blocks apps that are not verified. See [Connect your Google account](#connect-your-google-account). |
+| Dayblink asks you to sign in again each week. | Your OAuth app is External and in Testing. Click **Publish app** to move it to **In production**. See [Connect your Google account](#connect-your-google-account). |
 | "Offline – changes are disabled". | Dayblink has no network connection. You can read the cached data. Task changes are possible again when the connection comes back. |
 | macOS asks for Keychain access after each build. | Debug builds are signed ad hoc. See [Signing for development](#signing-for-development). |
 | UI tests fail with "Panel did not open". | The screen is locked. Unlock the screen and run the tests again. |
+
+## License
+
+MIT. See [LICENSE](LICENSE).
